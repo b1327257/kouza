@@ -186,22 +186,72 @@ svg.ico {
 }
 
 .lesson-grid {
-  padding: 16px 20px 20px;
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 14px;
+  padding: 18px 20px 22px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(204px, 1fr));
+  gap: 18px;
 }
 .lesson-card {
-  border: 1px solid var(--border); border-radius: 14px; padding: 16px;
-  background: var(--surface-subtle); display: flex; flex-direction: column; gap: 12px;
-  cursor: pointer;
-  transition: transform .18s var(--ease), box-shadow .18s var(--ease), border-color .18s var(--ease), background .18s var(--ease);
+  border: 1px solid var(--border); border-radius: 16px;
+  background: var(--surface); display: flex; flex-direction: column;
+  overflow: hidden; cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition: transform .2s var(--ease), box-shadow .2s var(--ease), border-color .2s var(--ease);
 }
 .lesson-card:hover {
-  background: var(--surface); border-color: rgba(216, 76, 115, 0.35);
-  box-shadow: var(--shadow-md); transform: translateY(-2px);
+  border-color: rgba(216, 76, 115, 0.35);
+  box-shadow: var(--shadow-md); transform: translateY(-3px);
 }
-.lesson-card:active { transform: scale(0.99); }
-.lesson-card-top { display: flex; align-items: flex-start; gap: 10px; }
+.lesson-card:active { transform: scale(0.985); }
+
+.lesson-cover {
+  position: relative; width: 100%; aspect-ratio: 1 / 1.32;
+  background: linear-gradient(180deg, #f2f2f5 0%, #e6e6eb 100%);
+  padding: 12px 12px 10px; display: flex; align-items: center; justify-content: center;
+  overflow: hidden; border-bottom: 1px solid var(--border);
+}
+.lesson-cover-sheet {
+  width: 100%; height: 100%; background: #ffffff; border-radius: 5px;
+  overflow: hidden; position: relative;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.11), 0 1px 3px rgba(0, 0, 0, 0.08);
+  transition: transform .25s var(--ease);
+}
+.lesson-card:hover .lesson-cover-sheet { transform: scale(1.015); }
+.lesson-cover-sheet img {
+  width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block;
+}
+.lesson-cover-placeholder {
+  width: 100%; height: 100%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 10px; padding: 16px; text-align: center;
+  background: linear-gradient(155deg, #ffffff 0%, #f5f5f7 100%);
+  color: var(--text-tertiary);
+}
+.lesson-cover-placeholder.ph-理科 { background: linear-gradient(155deg, #ffffff 0%, #effaf8 100%); color: var(--sci); }
+.lesson-cover-placeholder.ph-社会 { background: linear-gradient(155deg, #ffffff 0%, #fff9ed 100%); color: var(--soc); }
+.lesson-cover-placeholder.ph-その他 { background: linear-gradient(155deg, #ffffff 0%, #f3f4ff 100%); color: var(--other); }
+.lesson-cover-placeholder svg {
+  width: 28px; height: 28px; opacity: 0.72;
+}
+.lesson-cover-placeholder span {
+  font-size: 12px; font-weight: 600; opacity: 0.85;
+}
+
+.cover-badge-row {
+  position: absolute; top: 18px; left: 18px; right: 18px;
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  pointer-events: none;
+}
+.cover-pill {
+  font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+  background: rgba(29, 29, 31, 0.74); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  color: #fff; font-variant-numeric: tabular-nums; letter-spacing: 0.01em;
+}
+.cover-pill.warn {
+  background: rgba(255, 59, 48, 0.9); color: #fff;
+}
+
+.lesson-info {
+  padding: 12px 14px 10px; display: flex; flex-direction: column; gap: 8px; flex: 1;
+}
 .subject-badge {
   font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; flex-shrink: 0;
   letter-spacing: 0.02em;
@@ -209,22 +259,27 @@ svg.ico {
 .subject-理科 { background: var(--sci-soft); color: var(--sci); }
 .subject-社会 { background: var(--soc-soft); color: var(--soc); }
 .subject-その他 { background: var(--other-soft); color: var(--other); }
-.lesson-title { font-size: 15px; font-weight: 600; line-height: 1.45; letter-spacing: -0.015em; flex: 1; }
 
-.lesson-meta { display: flex; flex-wrap: wrap; gap: 6px; }
-.meta-chip {
-  font-size: 11px; font-weight: 500; padding: 3px 8px; border-radius: 6px;
-  background: rgba(0, 0, 0, 0.04); color: var(--text-secondary);
+.lesson-title {
+  font-size: 14px; font-weight: 700; line-height: 1.42; letter-spacing: -0.015em; color: var(--text);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  min-height: 2.84em;
 }
-.meta-chip.ok { background: rgba(52, 199, 89, 0.12); color: #15803d; }
-.meta-chip.warn { background: var(--danger-soft); color: var(--danger); font-weight: 600; }
+
+.lesson-status {
+  display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary);
+}
+.status-dot {
+  width: 7px; height: 7px; border-radius: 999px; background: #cbd5e1; flex-shrink: 0;
+}
+.status-dot.ok { background: #34c759; }
 
 .lesson-card-foot {
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
-  padding-top: 10px; border-top: 1px solid var(--border);
+  padding: 8px 10px 10px; border-top: 1px solid var(--border); background: var(--surface-subtle);
 }
 .lesson-order-btns { display: flex; align-items: center; gap: 2px; }
-.lesson-card-actions { display: flex; align-items: center; gap: 6px; }
+.lesson-card-actions { display: flex; align-items: center; gap: 4px; }
 
 .empty-state {
   text-align: center; padding: 64px 24px; color: var(--text-secondary);
@@ -435,29 +490,32 @@ svg.ico {
 .g-q-title { font-weight: 700; font-size: 1.03em; letter-spacing: -0.015em; color: var(--text); }
 .g-q-actions { display: flex; align-items: center; gap: 6px; position: relative; }
 
-.page-pill-group {
-  display: inline-flex; align-items: center; background: var(--primary-soft);
-  border-radius: 999px; overflow: hidden;
-}
-.page-pill-group.manual {
-  box-shadow: inset 0 0 0 1px rgba(216, 76, 115, 0.45);
-}
 .page-jump-btn {
-  min-height: 28px; padding: 3px 10px; font-size: 12px; font-weight: 600;
-  background: transparent; color: var(--primary); border: none; border-radius: 0;
-  font-variant-numeric: tabular-nums;
+  min-height: 28px; padding: 3px 11px; font-size: 12px; font-weight: 600;
+  background: var(--primary-soft); color: var(--primary); border: 1px solid transparent;
+  border-radius: 999px; font-variant-numeric: tabular-nums;
 }
-.page-jump-btn:hover { background: rgba(216, 76, 115, 0.16); }
-.page-edit-btn {
-  min-height: 28px; width: 26px; padding: 0; border: none; background: transparent;
-  color: var(--primary); border-left: 1px solid rgba(216, 76, 115, 0.22); border-radius: 0;
+.page-jump-btn:hover { background: rgba(216, 76, 115, 0.18); border-color: transparent; }
+.page-jump-btn.manual { box-shadow: inset 0 0 0 1px rgba(216, 76, 115, 0.45); }
+.page-jump-btn.editing {
+  border: 1px dashed var(--primary); background: #fff; color: var(--primary);
 }
-.page-edit-btn:hover { background: rgba(216, 76, 115, 0.16); }
 .page-set-empty-btn {
-  min-height: 28px; padding: 3px 10px; font-size: 12px; font-weight: 600;
-  border-radius: 999px; color: var(--text-secondary); background: var(--track); border-color: transparent;
+  min-height: 28px; padding: 3px 11px; font-size: 12px; font-weight: 600;
+  border-radius: 999px; color: var(--primary); background: #fff;
+  border: 1px dashed var(--primary);
 }
-.page-set-empty-btn:hover { color: var(--primary); background: var(--primary-soft); border-color: transparent; }
+.page-set-empty-btn:hover { background: var(--primary-soft); }
+.g-q-title.clickable { cursor: pointer; }
+.g-q-title.clickable:hover { color: var(--primary); }
+button.toggle-pill {
+  min-height: 28px; padding: 3px 10px; font-size: 12px; border-radius: 8px;
+  border: 1px solid transparent; background: var(--track); color: var(--text-secondary);
+}
+button.toggle-pill:hover { color: var(--text); background: rgba(0, 0, 0, 0.08); }
+button.toggle-pill.active {
+  background: var(--primary); color: #fff; box-shadow: 0 1px 2px rgba(216, 76, 115, 0.28);
+}
 
 .memo-quick-btn {
   min-height: 28px; padding: 3px 10px; font-size: 12px; border-radius: 999px;
@@ -656,6 +714,8 @@ svg.ico {
   .class-title { max-width: 110px; }
   .topbar { padding: env(safe-area-inset-top) 14px 0; }
   .home-controls, .home-main { padding-left: 14px; padding-right: 14px; }
+  .lesson-grid { grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 12px; padding: 14px; }
+  .lesson-cover { padding: 8px; }
 }
 </style>
 </head>
@@ -749,8 +809,9 @@ svg.ico {
 
       <div class="seg" id="layoutSeg">
         <button data-layout="split" class="active">2分割</button>
-        <button data-layout="left">プリント</button>
-        <button data-layout="right">解説</button>
+        <button data-layout="teacher">先生用</button>
+        <button data-layout="guide">解説</button>
+        <button data-layout="student">生徒用</button>
       </div>
 
       <button id="btnOpenNotes" class="ghost">
@@ -793,7 +854,7 @@ svg.ico {
           <button id="btnZoomIn" class="icon-btn sm ghost" aria-label="拡大">
             <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           </button>
-          <button id="btnOpenPdfTab" class="hidden" style="min-height:30px;padding:4px 10px;font-size:12px;">別タブ</button>
+          <span id="printRoleTag" class="subject-badge hidden" style="background:var(--primary-soft);color:var(--primary);">生徒用</span>
         </div>
       </div>
 
@@ -812,6 +873,7 @@ svg.ico {
             <span class="offset-val" id="offsetVal" title="タップで0に戻す">ズレ 0</span>
             <button id="btnOffsetPlus" aria-label="全体+1">＋</button>
           </div>
+          <button id="btnTogglePageEdit" class="toggle-pill">ページ調整</button>
         </div>
         <div class="pane-bar-group">
           <div class="seg" id="fontSeg">
@@ -912,6 +974,24 @@ svg.ico {
         </div>
       </div>
 
+      <div class="file-box">
+        <div class="file-box-head">
+          <span class="file-box-title">生徒用プリント（演習用）</span>
+          <button type="button" id="btnClearStudentPdf" class="ghost" style="min-height:26px;padding:2px 8px;font-size:12px;">クリア</button>
+        </div>
+        <div class="file-status" id="studentPdfStatus">未登録</div>
+        <div class="file-btns">
+          <label class="file-btn-label">
+            PDF登録
+            <input type="file" id="inputStudentPdf" accept="application/pdf,.pdf">
+          </label>
+          <label class="file-btn-label">
+            画像一括登録
+            <input type="file" id="inputStudentImgs" accept="image/*" multiple>
+          </label>
+        </div>
+      </div>
+
       <div class="field">
         <div class="field-head-row">
           <label>解説ドキュメント</label>
@@ -995,11 +1075,11 @@ svg.ico {
         </div>
 
         <div class="guide-step-card">
-          <div class="guide-step-title"><span class="step-num">2</span>プリント閲覧と対応ページの調整</div>
+          <div class="guide-step-title"><span class="step-num">2</span>プリント連動と生徒用表示</div>
           <ul class="guide-step-list">
-            <li>左上の「縦」「めくり」で上下スクロールと左右スワイプを切り替える</li>
-            <li>右側の各問題カードの「p.○」で左側の該当ページへ移動する</li>
-            <li>ページがずれている場合は、解説上部の「ズレ − / ＋」で全問一括補正するか、各問題カード右上の設定アイコンから「今のページに設定」で個別に合わせる</li>
+            <li>解説上部の問題チップまたは各問題のタイトル・ページ番号をタップすると、左側のプリントも1タップで該当ページへ移動する</li>
+            <li>上部バーの「2分割」「先生用」「解説」「生徒用」で表示を切り替え、プリントは「縦」「めくり」でスクロールと左右スワイプを切り替えられる</li>
+            <li>ページがずれている場合は、解説上部の「ズレ − / ＋」で一括補正するか、「ページ調整」をオンにして各問題の対応ページを個別に設定する</li>
           </ul>
         </div>
 
@@ -1033,8 +1113,9 @@ svg.ico {
 
   const PLAY_SVG = '<svg class="ico" style="width:14px;height:14px;fill:currentColor;stroke:none;" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
   const PAUSE_SVG = '<svg class="ico" style="width:14px;height:14px;fill:currentColor;stroke:none;" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
-  const UP_SVG = '<svg class="ico" style="width:15px;height:15px;" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>';
-  const DOWN_SVG = '<svg class="ico" style="width:15px;height:15px;" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>';
+  const LEFT_SVG = '<svg class="ico" style="width:15px;height:15px;" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>';
+  const RIGHT_SVG = '<svg class="ico" style="width:15px;height:15px;" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>';
+  const DOC_SVG = '<svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>';
   const X_SVG = '<svg class="ico" style="width:14px;height:14px;" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
   const TUNE_SVG = '<svg class="ico" style="width:13px;height:13px;" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
 
@@ -1102,14 +1183,30 @@ svg.ico {
 
   /* ==================== Data Compatibility Helpers ==================== */
   function getLessonPdf(lesson) {
-    return lesson.printPdf || lesson.teacherPdf || lesson.studentPdf || null;
+    if (lesson.printPdf) return lesson.printPdf;
+    if (lesson.teacherPdf) return lesson.teacherPdf;
+    if (lesson.printPdf === undefined && lesson.studentPdf) return lesson.studentPdf;
+    return null;
   }
 
   function getLessonImages(lesson) {
     if (lesson.printImages && lesson.printImages.length) return lesson.printImages;
     if (lesson.teacherImages && lesson.teacherImages.length) return lesson.teacherImages;
-    if (lesson.studentImages && lesson.studentImages.length) return lesson.studentImages;
+    if (lesson.printImages === undefined && lesson.studentImages && lesson.studentImages.length) return lesson.studentImages;
     return [];
+  }
+
+  function getActivePrintMedia(lesson, role) {
+    if (role === 'student') {
+      return {
+        pdf: lesson.studentPdf || null,
+        imgs: (lesson.studentImages && lesson.studentImages.length) ? lesson.studentImages : []
+      };
+    }
+    return {
+      pdf: getLessonPdf(lesson),
+      imgs: getLessonImages(lesson)
+    };
   }
 
   /* ==================== State ==================== */
@@ -1118,18 +1215,25 @@ svg.ico {
     filterSubject: 'ALL',
     searchQuery: '',
     currentLessonId: null,
+    currentLayout: 'split', // 'split' | 'teacher' | 'guide' | 'student'
+    currentRole: 'teacher', // 'teacher' | 'student'
     currentFormat: 'images',
     viewMode: 'scroll',
     currentPage: 1,
+    teacherPage: 1,
+    studentPage: 1,
     totalPages: 1,
     zoom: 100,
     fontSize: 'md',
     noteType: 'typo',
     activeBlobUrls: [],
+    pageEditMode: false,
     pagePopTarget: null, // { qKey, qTitle, autoPage, hasManual }
     draftFiles: {
       printPdf: null,
-      printImages: []
+      printImages: [],
+      studentPdf: null,
+      studentImages: []
     }
   };
 
@@ -1312,6 +1416,42 @@ svg.ico {
     return images;
   }
 
+  const coverQueueInFlight = new Set();
+  async function generateCoverThumbIfNeeded(lesson) {
+    if (!lesson || coverQueueInFlight.has(lesson.id)) return;
+    const pdf = getLessonPdf(lesson);
+    const imgs = getLessonImages(lesson);
+    if (!pdf || imgs.length > 0 || lesson.coverThumb) return;
+    coverQueueInFlight.add(lesson.id);
+    try {
+      const pdfjsLib = await loadPdfJs();
+      const u8 = dataUrlToUint8Array(pdf.dataUrl);
+      const pdfDoc = await pdfjsLib.getDocument({
+        data: u8,
+        cMapUrl: window.__pdfCMapUrl || 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/',
+        cMapPacked: true
+      }).promise;
+      const page = await pdfDoc.getPage(1);
+      const baseVp = page.getViewport({ scale: 1 });
+      const scale = Math.min(1.2, 600 / Math.max(baseVp.width, baseVp.height));
+      const vp = page.getViewport({ scale });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(vp.width);
+      canvas.height = Math.round(vp.height);
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      await page.render({ canvasContext: ctx, viewport: vp }).promise;
+      lesson.coverThumb = canvas.toDataURL('image/jpeg', 0.78);
+      canvas.width = 0; canvas.height = 0;
+      await dbPut('lessons', lesson);
+      if (!$('homeView').classList.contains('hidden')) renderHome();
+    } catch (_) {
+    } finally {
+      coverQueueInFlight.delete(lesson.id);
+    }
+  }
+
   /* ==================== Home Rendering ==================== */
   async function loadAllData() {
     state.lessons = (await dbGetAll('lessons')).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
@@ -1370,33 +1510,49 @@ svg.ico {
         list.forEach((lesson, idx) => {
           const imgs = getLessonImages(lesson);
           const pdf = getLessonPdf(lesson);
-          const hasPrint = imgs.length > 0 || !!pdf;
-          const printLabel = imgs.length > 0 ? `プリント ${imgs.length}p` : (pdf ? 'PDF済' : 'プリント未');
+          const coverSrc = imgs.length > 0 ? imgs[0] : (lesson.coverThumb || null);
+          const pageBadge = imgs.length > 0 ? `${imgs.length}p` : (pdf ? 'PDF' : '');
           const hasGuide = !!(lesson.guideText && lesson.guideText.trim());
           const typoCount = (lesson.notes || []).filter(n => n.type === 'typo').length;
           const canReorder = !q;
 
+          if (!coverSrc && pdf) {
+            generateCoverThumbIfNeeded(lesson);
+          }
+
+          const coverInner = coverSrc
+            ? `<img src="${coverSrc}" alt="${escapeHtml(lesson.title)}" loading="lazy" decoding="async">`
+            : `<div class="lesson-cover-placeholder ph-${escapeHtml(subj)}">
+                 ${DOC_SVG}
+                 <span>${pdf ? '表紙を読み込み中' : 'プリント未登録'}</span>
+               </div>`;
+
           const lCard = document.createElement('div');
           lCard.className = 'lesson-card';
           lCard.innerHTML = `
-            <div class="lesson-card-top">
-              <div class="lesson-title">${escapeHtml(lesson.title)}</div>
+            <div class="lesson-cover">
+              <div class="lesson-cover-sheet">${coverInner}</div>
+              <div class="cover-badge-row">
+                ${pageBadge ? `<span class="cover-pill">${escapeHtml(pageBadge)}</span>` : '<span></span>'}
+                ${typoCount > 0 ? `<span class="cover-pill warn">誤植 ${typoCount}</span>` : ''}
+              </div>
             </div>
-            <div class="lesson-meta">
-              <span class="meta-chip ${hasPrint ? 'ok' : ''}">${escapeHtml(printLabel)}</span>
-              <span class="meta-chip ${hasGuide ? 'ok' : ''}">解説 ${hasGuide ? '済' : '未'}</span>
-              ${typoCount > 0 ? `<span class="meta-chip warn">誤植 ${typoCount}</span>` : ''}
+            <div class="lesson-info">
+              <div class="lesson-title">${escapeHtml(lesson.title)}</div>
+              <div class="lesson-status">
+                <span class="status-dot ${hasGuide ? 'ok' : ''}"></span>
+                <span>${hasGuide ? '解説あり' : '解説未登録'}</span>
+              </div>
             </div>
             <div class="lesson-card-foot">
               <div class="lesson-order-btns">
                 ${canReorder ? `
-                  <button class="ghost icon-btn sm" data-move="-1" aria-label="前へ" ${idx === 0 ? 'disabled' : ''}>${UP_SVG}</button>
-                  <button class="ghost icon-btn sm" data-move="1" aria-label="後へ" ${idx === list.length - 1 ? 'disabled' : ''}>${DOWN_SVG}</button>
+                  <button class="ghost icon-btn sm" data-move="-1" aria-label="前へ" ${idx === 0 ? 'disabled' : ''}>${LEFT_SVG}</button>
+                  <button class="ghost icon-btn sm" data-move="1" aria-label="後へ" ${idx === list.length - 1 ? 'disabled' : ''}>${RIGHT_SVG}</button>
                 ` : ''}
               </div>
               <div class="lesson-card-actions">
-                <button class="ghost" style="min-height:30px;padding:4px 10px;font-size:12px;" data-edit-l>編集</button>
-                <button class="primary" style="min-height:30px;padding:4px 14px;font-size:12px;border-radius:999px;" data-open-l>開く</button>
+                <button class="ghost" style="min-height:28px;padding:3px 10px;font-size:12px;" data-edit-l>編集</button>
               </div>
             </div>
           `;
@@ -1447,12 +1603,19 @@ svg.ico {
 
   /* ==================== Lesson Modal ==================== */
   function updateDraftFileStatus() {
-    const parts = [];
-    if (state.draftFiles.printPdf) parts.push(`PDF: ${state.draftFiles.printPdf.name}`);
+    const tParts = [];
+    if (state.draftFiles.printPdf) tParts.push(`PDF: ${state.draftFiles.printPdf.name}`);
     if (state.draftFiles.printImages && state.draftFiles.printImages.length) {
-      parts.push(`展開済み: ${state.draftFiles.printImages.length}ページ`);
+      tParts.push(`展開済み: ${state.draftFiles.printImages.length}ページ`);
     }
-    $('printFileStatus').textContent = parts.length ? parts.join(' / ') : '未登録';
+    $('printFileStatus').textContent = tParts.length ? tParts.join(' / ') : '未登録';
+
+    const sParts = [];
+    if (state.draftFiles.studentPdf) sParts.push(`PDF: ${state.draftFiles.studentPdf.name}`);
+    if (state.draftFiles.studentImages && state.draftFiles.studentImages.length) {
+      sParts.push(`展開済み: ${state.draftFiles.studentImages.length}ページ`);
+    }
+    $('studentPdfStatus').textContent = sParts.length ? sParts.join(' / ') : '未登録';
   }
 
   function openLessonModal(lesson = null, defaultSubject = null) {
@@ -1465,10 +1628,14 @@ svg.ico {
 
     state.draftFiles = {
       printPdf: lesson ? getLessonPdf(lesson) : null,
-      printImages: lesson ? [...getLessonImages(lesson)] : []
+      printImages: lesson ? [...getLessonImages(lesson)] : [],
+      studentPdf: lesson ? (lesson.studentPdf || null) : null,
+      studentImages: lesson && lesson.studentImages ? [...lesson.studentImages] : []
     };
     $('inputPrintPdf').value = '';
     $('inputPrintImgs').value = '';
+    $('inputStudentPdf').value = '';
+    $('inputStudentImgs').value = '';
     updateDraftFileStatus();
 
     const delBtn = $('btnDeleteLessonModal');
@@ -1504,6 +1671,9 @@ svg.ico {
       guideText,
       printPdf: state.draftFiles.printPdf,
       printImages: state.draftFiles.printImages,
+      studentPdf: state.draftFiles.studentPdf,
+      studentImages: state.draftFiles.studentImages,
+      coverThumb: state.draftFiles.printImages.length ? state.draftFiles.printImages[0] : (existing && existing.printPdf === state.draftFiles.printPdf ? existing.coverThumb : null),
       pageOffset: existing ? (existing.pageOffset || 0) : 0,
       pageOverrides: existing ? (existing.pageOverrides || {}) : {},
       notes: existing ? (existing.notes || []) : [],
@@ -1526,10 +1696,27 @@ svg.ico {
     return state.lessons.find(l => l.id === state.currentLessonId) || null;
   }
 
+  function applyLayoutUI(layout) {
+    state.currentLayout = layout;
+    document.querySelectorAll('#layoutSeg button').forEach(b => {
+      b.classList.toggle('active', b.dataset.layout === layout);
+    });
+    const sc = $('splitContainer');
+    sc.classList.remove('layout-left', 'layout-right');
+    if (layout === 'teacher' || layout === 'student') sc.classList.add('layout-left');
+    if (layout === 'guide') sc.classList.add('layout-right');
+  }
+
   function openClassView(lessonId) {
     state.currentLessonId = lessonId;
+    state.teacherPage = 1;
+    state.studentPage = 1;
     state.currentPage = 1;
+    state.currentRole = 'teacher';
     state.zoom = 100;
+    state.pageEditMode = false;
+    $('btnTogglePageEdit').classList.remove('active');
+    applyLayoutUI('split');
     const lesson = getCurrentLesson();
     if (!lesson) return;
 
@@ -1588,24 +1775,17 @@ svg.ico {
     const lesson = getCurrentLesson();
     if (!lesson) return;
     const renderToken = ++activeRenderToken;
+    const role = state.currentRole;
     revokeBlobUrls();
 
-    const imgs = getLessonImages(lesson);
-    const pdf = getLessonPdf(lesson);
-    const openTabBtn = $('btnOpenPdfTab');
+    const { imgs, pdf } = getActivePrintMedia(lesson, role);
     const stage = $('printStage');
+    const roleTag = $('printRoleTag');
+    roleTag.classList.toggle('hidden', role !== 'student');
 
     document.querySelectorAll('#viewModeSeg button').forEach(b => {
       b.classList.toggle('active', b.dataset.vmode === state.viewMode);
     });
-
-    if (pdf) {
-      openTabBtn.classList.remove('hidden');
-      const blobUrl = dataUrlToBlobUrl(pdf.dataUrl);
-      openTabBtn.onclick = () => window.open(`${blobUrl}#page=${state.currentPage}&view=FitH`, '_blank');
-    } else {
-      openTabBtn.classList.add('hidden');
-    }
 
     if (imgs.length === 0 && !pdf) {
       state.totalPages = 1;
@@ -1613,7 +1793,7 @@ svg.ico {
       updatePageControls();
       stage.innerHTML = `
         <div class="pane-empty">
-          <div>指導用プリントが未登録です</div>
+          <div>${role === 'student' ? '生徒用プリント' : '指導用プリント（先生用）'}が未登録です</div>
           <button class="primary" id="btnQuickUpload">プリントを登録</button>
         </div>`;
       $('btnQuickUpload').onclick = () => openLessonModal(lesson);
@@ -1634,8 +1814,13 @@ svg.ico {
           if (txt) txt.textContent = `PDFを展開中... (${cur} / ${tot})`;
           if (bar) bar.style.width = `${Math.round((cur / tot) * 100)}%`;
         });
-        lesson.printPdf = pdf;
-        lesson.printImages = converted;
+        if (role === 'student') {
+          lesson.studentPdf = pdf;
+          lesson.studentImages = converted;
+        } else {
+          lesson.printPdf = pdf;
+          lesson.printImages = converted;
+        }
         await dbPut('lessons', lesson);
         if (renderToken !== activeRenderToken) return;
         renderImagePages(converted);
@@ -1721,15 +1906,20 @@ svg.ico {
     }
   }
 
+  function syncRolePage() {
+    if (state.currentRole === 'student') state.studentPage = state.currentPage;
+    else state.teacherPage = state.currentPage;
+  }
+
   function goToPage(pageNum) {
     const lesson = getCurrentLesson();
     if (!lesson) return;
     const p = Math.max(1, parseInt(pageNum, 10) || 1);
-    const imgs = getLessonImages(lesson);
-    const pdf = getLessonPdf(lesson);
+    const { imgs, pdf } = getActivePrintMedia(lesson, state.currentRole);
 
     if (state.currentFormat === 'images' && imgs.length > 0) {
       state.currentPage = Math.min(p, imgs.length);
+      syncRolePage();
       updatePageControls();
       if (state.viewMode === 'single') {
         applySingleModePage();
@@ -1738,6 +1928,7 @@ svg.ico {
       }
     } else if (pdf) {
       state.currentPage = p;
+      syncRolePage();
       updatePageControls();
       renderLeftPane(true);
     }
@@ -1764,6 +1955,7 @@ svg.ico {
       });
       if (bestPage !== state.currentPage) {
         state.currentPage = bestPage;
+        syncRolePage();
         updatePageControls();
       }
     }, 90);
@@ -2042,10 +2234,14 @@ svg.ico {
         const id = `q-${++qIdx}`;
         const qKey = `q${qIdx}:${title.slice(0, 24)}`;
         const autoPage = extractPageNumber(title);
+        const hasManual = Object.prototype.hasOwnProperty.call(overrides, qKey);
+        const effectivePage = hasManual
+          ? overrides[qKey]
+          : (autoPage ? Math.max(1, autoPage + offset) : null);
         const shortMatch = title.match(/(問\s*\d+(?:[・,]\s*問?\s*\d+)?)/);
         const shortLabel = shortMatch ? shortMatch[1].replace(/\s+/g, '') : title.slice(0, 10);
-        currentCard = { id, qKey, title, autoPage, shortLabel, blocks: [] };
-        jumpItems.push({ id, label: shortLabel, isSection: false });
+        currentCard = { id, qKey, title, autoPage, hasManual, effectivePage, shortLabel, blocks: [] };
+        jumpItems.push({ id, label: shortLabel, isSection: false, pageNum: effectivePage });
         return;
       }
 
@@ -2083,6 +2279,9 @@ svg.ico {
         btn.onclick = () => {
           const el = document.getElementById(item.id);
           if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          if (item.pageNum) {
+            goToPage(item.pageNum);
+          }
         };
         jumpBar.appendChild(btn);
       });
@@ -2104,10 +2303,10 @@ svg.ico {
         container.appendChild(h);
       } else if (node.type === 'question') {
         const q = node.data;
-        const hasManual = Object.prototype.hasOwnProperty.call(overrides, q.qKey);
-        const effectivePage = hasManual
-          ? overrides[q.qKey]
-          : (q.autoPage ? Math.max(1, q.autoPage + offset) : null);
+        const hasManual = q.hasManual !== undefined ? q.hasManual : Object.prototype.hasOwnProperty.call(overrides, q.qKey);
+        const effectivePage = q.effectivePage !== undefined
+          ? q.effectivePage
+          : (hasManual ? overrides[q.qKey] : (q.autoPage ? Math.max(1, q.autoPage + offset) : null));
 
         const card = document.createElement('article');
         card.id = q.id;
@@ -2120,16 +2319,18 @@ svg.ico {
           </div>
         `).join('');
 
-        const pageControlHtml = effectivePage
-          ? `<div class="page-pill-group ${hasManual ? 'manual' : ''}">
-               <button class="page-jump-btn" data-jump-page="${effectivePage}">p.${effectivePage}</button>
-               <button class="page-edit-btn" data-edit-page aria-label="対応ページを変更">${TUNE_SVG}</button>
-             </div>`
-          : `<button class="page-set-empty-btn" data-edit-page>p.設定</button>`;
+        let pageControlHtml = '';
+        if (state.pageEditMode) {
+          pageControlHtml = effectivePage
+            ? `<button class="page-jump-btn editing" data-edit-page>${TUNE_SVG} p.${effectivePage}</button>`
+            : `<button class="page-set-empty-btn" data-edit-page>${TUNE_SVG} p.設定</button>`;
+        } else if (effectivePage) {
+          pageControlHtml = `<button class="page-jump-btn ${hasManual ? 'manual' : ''}" data-jump-page="${effectivePage}">p.${effectivePage}</button>`;
+        }
 
         card.innerHTML = `
           <div class="g-q-head">
-            <div class="g-q-title">${escapeHtml(q.title)}</div>
+            <div class="g-q-title ${effectivePage && !state.pageEditMode ? 'clickable' : ''}" data-title-jump>${escapeHtml(q.title)}</div>
             <div class="g-q-actions">
               ${pageControlHtml}
               <button class="memo-quick-btn ghost" data-memo-q="${escapeHtml(q.shortLabel + (effectivePage ? ' p.' + effectivePage : ''))}">＋メモ</button>
@@ -2143,6 +2344,13 @@ svg.ico {
           pBtn.onclick = () => {
             goToPage(parseInt(pBtn.dataset.jumpPage, 10));
             showToast(`p.${pBtn.dataset.jumpPage}`);
+          };
+        }
+        const tEl = card.querySelector('[data-title-jump]');
+        if (tEl && effectivePage && !state.pageEditMode) {
+          tEl.onclick = () => {
+            goToPage(effectivePage);
+            showToast(`p.${effectivePage}`);
           };
         }
         const eBtn = card.querySelector('[data-edit-page]');
@@ -2493,6 +2701,51 @@ svg.ico {
     updateDraftFileStatus();
   };
 
+  $('inputStudentPdf').onchange = async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const dataUrl = await readFileAsDataURL(f);
+    state.draftFiles.studentPdf = { name: f.name, dataUrl };
+    state.draftFiles.studentImages = [];
+    $('studentPdfStatus').textContent = `PDF展開中: ${f.name}...`;
+    try {
+      const imgs = await convertPdfDataUrlToImages(dataUrl, (cur, tot) => {
+        $('studentPdfStatus').textContent = `PDF展開中 (${cur} / ${tot})...`;
+      });
+      state.draftFiles.studentImages = imgs;
+      updateDraftFileStatus();
+      showToast(`生徒用 ${imgs.length}ページを展開しました`);
+    } catch (_) {
+      updateDraftFileStatus();
+      showToast('生徒用PDFを登録しました');
+    }
+  };
+
+  $('inputStudentImgs').onchange = async (e) => {
+    const files = Array.from(e.target.files).sort((a, b) => a.name.localeCompare(b.name, 'ja', { numeric: true }));
+    if (!files.length) return;
+    showToast('画像を最適化中...');
+    const arr = [];
+    for (const f of files) arr.push(await compressImage(f));
+    state.draftFiles.studentImages = arr;
+    updateDraftFileStatus();
+    showToast(`生徒用 ${arr.length}枚を登録しました`);
+  };
+
+  $('btnClearStudentPdf').onclick = () => {
+    state.draftFiles.studentPdf = null;
+    state.draftFiles.studentImages = [];
+    updateDraftFileStatus();
+  };
+
+  $('btnTogglePageEdit').onclick = () => {
+    state.pageEditMode = !state.pageEditMode;
+    $('btnTogglePageEdit').classList.toggle('active', state.pageEditMode);
+    closePagePop();
+    renderGuidePane();
+    showToast(state.pageEditMode ? 'ページ調整モード：各問題のp.をタップして変更' : 'ページ調整モードを終了');
+  };
+
   $('btnBackHome').onclick = closeClassView;
   $('btnEditCurrentLesson').onclick = () => openLessonModal(getCurrentLesson());
   $('btnOpenNotes').onclick = () => openNotesDrawer();
@@ -2546,12 +2799,19 @@ svg.ico {
 
   document.querySelectorAll('#layoutSeg button').forEach(btn => {
     btn.onclick = () => {
-      document.querySelectorAll('#layoutSeg button').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const sc = $('splitContainer');
-      sc.classList.remove('layout-left', 'layout-right');
-      if (btn.dataset.layout === 'left') sc.classList.add('layout-left');
-      if (btn.dataset.layout === 'right') sc.classList.add('layout-right');
+      const nextLayout = btn.dataset.layout;
+      if (state.currentLayout === nextLayout) return;
+      const nextRole = nextLayout === 'student' ? 'student' : 'teacher';
+      const roleChanged = (nextLayout !== 'guide') && (nextRole !== state.currentRole);
+
+      applyLayoutUI(nextLayout);
+
+      if (roleChanged) {
+        syncRolePage();
+        state.currentRole = nextRole;
+        state.currentPage = nextRole === 'student' ? state.studentPage : state.teacherPage;
+        renderLeftPane(true);
+      }
     };
   });
 
