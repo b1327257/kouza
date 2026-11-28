@@ -102,7 +102,7 @@ svg.ico {
 .hidden { display: none !important; }
 .view { height: 100%; width: 100%; display: flex; flex-direction: column; }
 
-/* Brand Icon (Unified with apple-touch-icon) */
+/* Brand Icon */
 .brand { display: flex; align-items: center; gap: 11px; }
 .brand-icon {
   width: 34px; height: 34px; background: var(--primary); border-radius: 9px;
@@ -110,7 +110,7 @@ svg.ico {
   box-shadow: 0 2px 6px rgba(216, 76, 115, 0.28);
 }
 .brand-icon svg {
-  width: 20px; height: 20px; stroke: currentColor; stroke-width: 2;
+  width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.85;
   stroke-linecap: round; stroke-linejoin: round; fill: none;
 }
 .brand-name {
@@ -148,8 +148,6 @@ svg.ico {
   background: var(--surface); color: var(--text); font-weight: 600;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 1px rgba(0, 0, 0, 0.04);
 }
-.seg button.active.mode-student { color: var(--primary); }
-.seg button.active.mode-teacher { color: var(--danger); }
 
 .search-box { position: relative; flex: 1; max-width: 300px; min-width: 190px; }
 .search-box input {
@@ -171,23 +169,21 @@ svg.ico {
   flex: 1; overflow-y: auto; padding: 4px 20px 48px;
   -webkit-overflow-scrolling: touch;
 }
-.session-list { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+.subject-groups { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
 
-.session-card {
+.subject-card {
   background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
   box-shadow: var(--shadow-sm); overflow: hidden;
 }
-.session-head {
+.subject-head {
   padding: 14px 20px; border-bottom: 1px solid var(--border);
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
 }
-.session-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.session-date {
-  font-size: 12px; font-weight: 600; color: var(--primary); background: var(--primary-soft);
-  padding: 4px 10px; border-radius: 999px; font-variant-numeric: tabular-nums;
+.subject-title-wrap { display: flex; align-items: center; gap: 10px; }
+.subject-count {
+  font-size: 12px; font-weight: 600; color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
 }
-.session-title { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
-.session-actions { display: flex; align-items: center; gap: 4px; }
 
 .lesson-grid {
   padding: 16px 20px 20px;
@@ -207,7 +203,7 @@ svg.ico {
 .lesson-card:active { transform: scale(0.99); }
 .lesson-card-top { display: flex; align-items: flex-start; gap: 10px; }
 .subject-badge {
-  font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; flex-shrink: 0;
+  font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; flex-shrink: 0;
   letter-spacing: 0.02em;
 }
 .subject-理科 { background: var(--sci-soft); color: var(--sci); }
@@ -224,9 +220,11 @@ svg.ico {
 .meta-chip.warn { background: var(--danger-soft); color: var(--danger); font-weight: 600; }
 
 .lesson-card-foot {
-  display: flex; align-items: center; justify-content: flex-end; gap: 6px;
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
   padding-top: 10px; border-top: 1px solid var(--border);
 }
+.lesson-order-btns { display: flex; align-items: center; gap: 2px; }
+.lesson-card-actions { display: flex; align-items: center; gap: 6px; }
 
 .empty-state {
   text-align: center; padding: 64px 24px; color: var(--text-secondary);
@@ -315,6 +313,23 @@ svg.ico {
 }
 .pane-bar-group { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
+/* Offset Stepper */
+.offset-stepper {
+  display: inline-flex; align-items: center; gap: 2px;
+  background: var(--track); border-radius: 8px; padding: 2px 4px;
+  font-size: 12px; font-weight: 600; color: var(--text-secondary);
+}
+.offset-stepper button {
+  border: none; background: transparent; width: 24px; height: 24px; min-height: 24px;
+  padding: 0; border-radius: 6px; font-size: 13px; color: var(--text);
+}
+.offset-stepper button:hover { background: rgba(0, 0, 0, 0.07); }
+.offset-val {
+  min-width: 44px; text-align: center; font-variant-numeric: tabular-nums;
+  cursor: pointer; padding: 0 4px;
+}
+.offset-val.nonzero { color: var(--primary); font-weight: 700; }
+
 /* Left Print Viewer */
 .page-input-wrap {
   display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600;
@@ -335,6 +350,12 @@ svg.ico {
   display: flex; flex-direction: column; align-items: center; gap: 18px;
   padding: 18px; min-height: 100%;
 }
+.print-pages.single-mode {
+  justify-content: flex-start; min-height: 100%;
+}
+.print-pages.single-mode .print-page-item { display: none; }
+.print-pages.single-mode .print-page-item.is-current { display: block; }
+
 .print-page-item {
   position: relative; background: #fff;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.06);
@@ -353,6 +374,18 @@ svg.ico {
   height: 100%; display: flex; flex-direction: column; align-items: center;
   justify-content: center; gap: 14px; color: var(--text-secondary); padding: 28px; text-align: center;
   font-size: 14px;
+}
+.pdf-progress-box {
+  height: 100%; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 14px; padding: 28px; text-align: center; color: var(--text);
+}
+.pdf-progress-bar-wrap {
+  width: min(260px, 80%); height: 6px; border-radius: 999px;
+  background: rgba(0, 0, 0, 0.1); overflow: hidden;
+}
+.pdf-progress-bar {
+  height: 100%; width: 0%; background: var(--primary);
+  border-radius: 999px; transition: width .18s var(--ease);
 }
 
 /* Right Guide Viewer */
@@ -392,25 +425,58 @@ svg.ico {
 
 .g-q-card {
   background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-  box-shadow: var(--shadow-sm); overflow: hidden;
+  box-shadow: var(--shadow-sm); overflow: visible;
 }
 .g-q-head {
   padding: 13px 18px; border-bottom: 1px solid var(--border);
   display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-  background: var(--surface-subtle);
+  background: var(--surface-subtle); border-radius: 16px 16px 0 0;
 }
 .g-q-title { font-weight: 700; font-size: 1.03em; letter-spacing: -0.015em; color: var(--text); }
-.g-q-actions { display: flex; align-items: center; gap: 6px; }
+.g-q-actions { display: flex; align-items: center; gap: 6px; position: relative; }
+
+.page-pill-group {
+  display: inline-flex; align-items: center; background: var(--primary-soft);
+  border-radius: 999px; overflow: hidden;
+}
+.page-pill-group.manual {
+  box-shadow: inset 0 0 0 1px rgba(216, 76, 115, 0.45);
+}
 .page-jump-btn {
   min-height: 28px; padding: 3px 10px; font-size: 12px; font-weight: 600;
-  background: var(--primary-soft); color: var(--primary); border-color: transparent; border-radius: 999px;
+  background: transparent; color: var(--primary); border: none; border-radius: 0;
   font-variant-numeric: tabular-nums;
 }
-.page-jump-btn:hover { background: rgba(216, 76, 115, 0.2); border-color: transparent; }
+.page-jump-btn:hover { background: rgba(216, 76, 115, 0.16); }
+.page-edit-btn {
+  min-height: 28px; width: 26px; padding: 0; border: none; background: transparent;
+  color: var(--primary); border-left: 1px solid rgba(216, 76, 115, 0.22); border-radius: 0;
+}
+.page-edit-btn:hover { background: rgba(216, 76, 115, 0.16); }
+.page-set-empty-btn {
+  min-height: 28px; padding: 3px 10px; font-size: 12px; font-weight: 600;
+  border-radius: 999px; color: var(--text-secondary); background: var(--track); border-color: transparent;
+}
+.page-set-empty-btn:hover { color: var(--primary); background: var(--primary-soft); border-color: transparent; }
+
 .memo-quick-btn {
   min-height: 28px; padding: 3px 10px; font-size: 12px; border-radius: 999px;
   color: var(--text-secondary);
 }
+
+/* Page Override Popover */
+.page-pop {
+  position: fixed; width: 248px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-lg);
+  padding: 12px; z-index: 120; display: flex; flex-direction: column; gap: 10px;
+}
+.page-pop-title { font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+.page-pop-row { display: flex; gap: 6px; }
+.page-pop-row input {
+  width: 74px; border: 1px solid var(--border-strong); border-radius: 8px;
+  padding: 5px 8px; text-align: center; font-weight: 600; outline: none;
+}
+.page-pop-row input:focus { border-color: var(--primary); }
 
 .g-q-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 12px; line-height: 1.75; }
 .g-block {
@@ -500,7 +566,7 @@ svg.ico {
   z-index: 100; display: grid; place-items: center; padding: 16px;
 }
 .modal {
-  background: var(--surface); border-radius: 20px; width: min(680px, 100%);
+  background: var(--surface); border-radius: 20px; width: min(640px, 100%);
   max-height: 90vh; display: flex; flex-direction: column; box-shadow: var(--shadow-lg);
   overflow: hidden; border: 1px solid var(--border);
 }
@@ -518,23 +584,24 @@ svg.ico {
 }
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field label { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
-.field input[type="text"], .field input[type="date"], .field select, .field textarea {
+.field input[type="text"], .field select, .field textarea {
   border: 1px solid var(--border-strong); border-radius: 10px; padding: 10px 12px; background: #fff; outline: none;
   transition: border-color .15s, box-shadow .15s;
 }
 .field input:focus, .field select:focus, .field textarea:focus {
   border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft);
 }
-.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.field-row { display: grid; grid-template-columns: 160px 1fr; gap: 12px; }
+.field-head-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
 .file-box {
   border: 1px solid var(--border); border-radius: 14px; padding: 14px;
   background: var(--surface-subtle); display: flex; flex-direction: column; gap: 10px;
 }
 .file-box-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.file-box-title { font-weight: 700; font-size: 13px; }
+.file-box-title { font-weight: 700; font-size: 13px; color: var(--text); }
 .file-status { font-size: 12px; color: var(--text-secondary); word-break: break-all; }
-.file-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.file-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 .file-btn-label {
   display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
   border: 1px solid var(--border); background: #fff; border-radius: 10px;
@@ -544,23 +611,6 @@ svg.ico {
 .file-btn-label:hover { background: var(--primary-soft); border-color: rgba(216, 76, 115, 0.35); color: var(--primary); }
 .file-btn-label input { display: none; }
 
-/* Toast */
-.toast {
-  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(8px);
-  background: rgba(29, 29, 31, 0.9); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  color: #fff; padding: 10px 20px; border-radius: 999px;
-  font-size: 13px; font-weight: 600; z-index: 200; box-shadow: var(--shadow-md);
-  opacity: 0; pointer-events: none; transition: opacity .22s var(--ease), transform .22s var(--ease);
-}
-.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-@media (max-width: 720px) {
-  .field-row { grid-template-columns: 1fr; }
-  .class-title { max-width: 110px; }
-  .topbar { padding: env(safe-area-inset-top) 14px 0; }
-  .home-controls, .home-main { padding-left: 14px; padding-right: 14px; }
-}
-
 /* Help & Prompt Modal */
 .help-tabs { margin-bottom: 4px; }
 .help-section { display: flex; flex-direction: column; gap: 12px; }
@@ -568,9 +618,7 @@ svg.ico {
   border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px;
   background: var(--surface-subtle); display: flex; flex-direction: column; gap: 10px;
 }
-.prompt-card-head {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-}
+.prompt-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .prompt-card-title { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; color: var(--text); }
 .prompt-code {
   margin: 0; padding: 10px 12px; background: var(--surface); border: 1px solid var(--border);
@@ -592,33 +640,22 @@ svg.ico {
   margin: 2px 0 0; padding-left: 1.4em; font-size: 13.5px; line-height: 1.65; color: var(--text-secondary);
 }
 .guide-step-list li { margin: 3px 0; }
-.field-head-row {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-}
 
-/* Swipe Single-Page Mode & PDF Converting Overlay */
-.print-pages.single-mode {
-  justify-content: flex-start;
-  min-height: 100%;
+/* Toast */
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(8px);
+  background: rgba(29, 29, 31, 0.9); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  color: #fff; padding: 10px 20px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; z-index: 200; box-shadow: var(--shadow-md);
+  opacity: 0; pointer-events: none; transition: opacity .22s var(--ease), transform .22s var(--ease);
 }
-.print-pages.single-mode .print-page-item {
-  display: none;
-}
-.print-pages.single-mode .print-page-item.is-current {
-  display: block;
-}
-.pdf-progress-box {
-  height: 100%; display: flex; flex-direction: column; align-items: center;
-  justify-content: center; gap: 14px; padding: 28px; text-align: center;
-  color: var(--text);
-}
-.pdf-progress-bar-wrap {
-  width: min(260px, 80%); height: 6px; border-radius: 999px;
-  background: rgba(0, 0, 0, 0.1); overflow: hidden;
-}
-.pdf-progress-bar {
-  height: 100%; width: 0%; background: var(--primary);
-  border-radius: 999px; transition: width .18s var(--ease);
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 720px) {
+  .field-row { grid-template-columns: 1fr; }
+  .class-title { max-width: 110px; }
+  .topbar { padding: env(safe-area-inset-top) 14px 0; }
+  .home-controls, .home-main { padding-left: 14px; padding-right: 14px; }
 }
 </style>
 </head>
@@ -629,7 +666,7 @@ svg.ico {
   <header class="topbar">
     <div class="brand">
       <div class="brand-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" style="stroke-width:1.85;">
+        <svg viewBox="0 0 24 24">
           <path d="M10.85 9.30 C7.80 6.40 8.40 2.40 10.45 1.90 L12.00 3.65 L13.55 1.90 C15.60 2.40 16.20 6.40 13.15 9.30"/>
           <path d="M14.21 10.07 C16.03 6.28 20.02 5.61 21.13 7.40 L19.94 9.42 L22.08 10.35 C22.24 12.46 18.62 14.26 14.92 12.26"/>
           <path d="M14.52 13.51 C18.69 14.06 20.56 17.65 19.19 19.26 L16.91 18.76 L16.68 21.08 C14.73 21.88 11.89 19.00 12.66 14.86"/>
@@ -654,9 +691,9 @@ svg.ico {
         読み込み
         <input type="file" id="inputRestore" accept=".json,application/json">
       </label>
-      <button id="btnNewSession" class="primary">
+      <button id="btnNewLesson" class="primary">
         <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        実施回
+        教材を追加
       </button>
     </div>
   </header>
@@ -670,12 +707,12 @@ svg.ico {
     </div>
     <div class="search-box">
       <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-      <input type="text" id="searchInput" placeholder="単元・キーワード検索">
+      <input type="text" id="searchInput" placeholder="教材名・キーワード検索">
     </div>
   </div>
 
   <main class="home-main">
-    <div id="sessionList" class="session-list"></div>
+    <div id="subjectGroups" class="subject-groups"></div>
   </main>
 </div>
 
@@ -729,10 +766,6 @@ svg.ico {
     <section class="pane pane-left" id="paneLeft">
       <div class="pane-bar">
         <div class="pane-bar-group">
-          <div class="seg" id="roleSeg">
-            <button data-role="student" class="active mode-student">生徒用</button>
-            <button data-role="teacher" class="mode-teacher">先生用</button>
-          </div>
           <div class="seg" id="viewModeSeg">
             <button data-vmode="scroll" class="active">縦</button>
             <button data-vmode="single">めくり</button>
@@ -774,6 +807,11 @@ svg.ico {
       <div class="pane-bar">
         <div class="pane-bar-group">
           <span style="font-size:13px;font-weight:600;color:var(--text-secondary);">解説</span>
+          <div class="offset-stepper" title="全問のページズレを一括補正">
+            <button id="btnOffsetMinus" aria-label="全体-1">−</button>
+            <span class="offset-val" id="offsetVal" title="タップで0に戻す">ズレ 0</span>
+            <button id="btnOffsetPlus" aria-label="全体+1">＋</button>
+          </div>
         </div>
         <div class="pane-bar-group">
           <div class="seg" id="fontSeg">
@@ -790,6 +828,17 @@ svg.ico {
       </div>
     </section>
   </div>
+</div>
+
+<!-- PAGE OVERRIDE POPOVER -->
+<div id="pagePop" class="page-pop hidden">
+  <div class="page-pop-title" id="pagePopTitle">対応ページ設定</div>
+  <button id="btnSyncCurrentPage" class="primary" style="width:100%;min-height:34px;font-size:13px;">今のページ (p.1) に設定</button>
+  <div class="page-pop-row">
+    <input type="number" id="pagePopInput" min="1" value="1">
+    <button id="btnSavePagePop" style="flex:1;min-height:34px;font-size:13px;">ページ指定</button>
+  </div>
+  <button id="btnResetPagePop" class="ghost hidden" style="width:100%;min-height:30px;font-size:12px;">自動検出に戻す</button>
 </div>
 
 <!-- NOTES DRAWER -->
@@ -819,38 +868,11 @@ svg.ico {
   </div>
 </aside>
 
-<!-- SESSION MODAL -->
-<div id="sessionModalBackdrop" class="modal-backdrop hidden">
-  <div class="modal" style="width:min(440px,100%);">
-    <div class="modal-head">
-      <h2 id="sessionModalTitle">実施回を追加</h2>
-      <button class="icon-btn sm ghost" data-close-modal="sessionModalBackdrop" aria-label="閉じる">
-        <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
-    </div>
-    <div class="modal-body">
-      <input type="hidden" id="sessionIdInput">
-      <div class="field">
-        <label>実施日</label>
-        <input type="date" id="sessionDateInput">
-      </div>
-      <div class="field">
-        <label>回のタイトル</label>
-        <input type="text" id="sessionTitleInput" placeholder="例：第3回 10月24日(土)">
-      </div>
-    </div>
-    <div class="modal-foot">
-      <button data-close-modal="sessionModalBackdrop">キャンセル</button>
-      <button id="btnSaveSession" class="primary">保存</button>
-    </div>
-  </div>
-</div>
-
 <!-- LESSON MODAL -->
 <div id="lessonModalBackdrop" class="modal-backdrop hidden">
   <div class="modal">
     <div class="modal-head">
-      <h2 id="lessonModalTitle">講座を登録</h2>
+      <h2 id="lessonModalTitle">教材を登録</h2>
       <button class="icon-btn sm ghost" data-close-modal="lessonModalBackdrop" aria-label="閉じる">
         <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
@@ -859,10 +881,6 @@ svg.ico {
       <input type="hidden" id="lessonIdInput">
       <div class="field-row">
         <div class="field">
-          <label>実施回</label>
-          <select id="lessonSessionSelect"></select>
-        </div>
-        <div class="field">
           <label>教科</label>
           <select id="lessonSubjectSelect">
             <option value="理科">理科</option>
@@ -870,47 +888,27 @@ svg.ico {
             <option value="その他">その他</option>
           </select>
         </div>
-      </div>
-      <div class="field">
-        <label>講座タイトル</label>
-        <input type="text" id="lessonTitleInput" placeholder="例：生物単元3（細胞・生殖・遺伝）">
-      </div>
-
-      <div class="field-row">
-        <div class="file-box">
-          <div class="file-box-head">
-            <span class="file-box-title" style="color:var(--primary);">生徒用プリント</span>
-            <button type="button" id="btnClearStudent" class="ghost" style="min-height:26px;padding:2px 8px;font-size:12px;">クリア</button>
-          </div>
-          <div class="file-status" id="studentFileStatus">未登録</div>
-          <div class="file-btns">
-            <label class="file-btn-label">
-              PDF登録
-              <input type="file" id="inputStudentPdf" accept="application/pdf,.pdf">
-            </label>
-            <label class="file-btn-label">
-              画像一括登録
-              <input type="file" id="inputStudentImgs" accept="image/*" multiple>
-            </label>
-          </div>
+        <div class="field">
+          <label>教材タイトル</label>
+          <input type="text" id="lessonTitleInput" placeholder="例：生物3年（細胞・生殖・遺伝）">
         </div>
+      </div>
 
-        <div class="file-box">
-          <div class="file-box-head">
-            <span class="file-box-title" style="color:var(--danger);">先生用プリント</span>
-            <button type="button" id="btnClearTeacher" class="ghost" style="min-height:26px;padding:2px 8px;font-size:12px;">クリア</button>
-          </div>
-          <div class="file-status" id="teacherFileStatus">未登録</div>
-          <div class="file-btns">
-            <label class="file-btn-label">
-              PDF登録
-              <input type="file" id="inputTeacherPdf" accept="application/pdf,.pdf">
-            </label>
-            <label class="file-btn-label">
-              画像一括登録
-              <input type="file" id="inputTeacherImgs" accept="image/*" multiple>
-            </label>
-          </div>
+      <div class="file-box">
+        <div class="file-box-head">
+          <span class="file-box-title">指導用プリント（先生用）</span>
+          <button type="button" id="btnClearPrint" class="ghost" style="min-height:26px;padding:2px 8px;font-size:12px;">クリア</button>
+        </div>
+        <div class="file-status" id="printFileStatus">未登録</div>
+        <div class="file-btns">
+          <label class="file-btn-label">
+            PDF登録
+            <input type="file" id="inputPrintPdf" accept="application/pdf,.pdf">
+          </label>
+          <label class="file-btn-label">
+            画像一括登録
+            <input type="file" id="inputPrintImgs" accept="image/*" multiple>
+          </label>
         </div>
       </div>
 
@@ -919,7 +917,7 @@ svg.ico {
           <label>解説ドキュメント</label>
           <button type="button" id="btnCopyDefaultPrompt" class="ghost" style="min-height:26px;padding:2px 8px;font-size:12px;color:var(--primary);">プロンプトをコピー</button>
         </div>
-        <textarea id="lessonGuideInput" rows="10" placeholder="解説テキストを貼り付け"></textarea>
+        <textarea id="lessonGuideInput" rows="11" placeholder="解説テキストを貼り付け"></textarea>
       </div>
     </div>
     <div class="modal-foot">
@@ -988,20 +986,20 @@ svg.ico {
 
       <div id="helpTabManual" class="help-section hidden">
         <div class="guide-step-card">
-          <div class="guide-step-title"><span class="step-num">1</span>解説書の作成と講座登録</div>
+          <div class="guide-step-title"><span class="step-num">1</span>解説書の作成と教材登録</div>
           <ul class="guide-step-list">
-            <li>問題プリントのPDFをチャットに添付し、「プロンプト」タブの文面をコピーして解説書を生成する</li>
-            <li>ホーム右上の「＋ 実施回」から日程を登録し、各回の「＋ 講座」を開く</li>
-            <li>生徒用・先生用プリント（PDFまたは画像一括）と、生成した解説テキストを貼り付けて保存する</li>
+            <li>先生用プリントPDFをチャットに添付し、「プロンプト」タブの文面をコピーして解説書を生成する</li>
+            <li>ホーム右上の「＋ 教材を追加」または各教科の「＋ 追加」から教材登録を開く</li>
+            <li>教科・教材タイトル・先生用プリント（PDFまたは画像一括）・解説テキストを保存する</li>
           </ul>
         </div>
 
         <div class="guide-step-card">
-          <div class="guide-step-title"><span class="step-num">2</span>授業中の操作</div>
+          <div class="guide-step-title"><span class="step-num">2</span>プリント閲覧と対応ページの調整</div>
           <ul class="guide-step-list">
-            <li>左上の「生徒用」「先生用」で表示中のページ番号を保ったまま切り替え、「縦」「めくり」でスクロール／左右スワイプを切り替える</li>
-            <li>右上のジャンプバーで問題へ移動し、各問題カードの「p.○」で左側の該当ページへ連動移動する</li>
-            <li>中央の境界バーをドラッグして分割比率を調整する（ダブルタップで50:50に復元）</li>
+            <li>左上の「縦」「めくり」で上下スクロールと左右スワイプを切り替える</li>
+            <li>右側の各問題カードの「p.○」で左側の該当ページへ移動する</li>
+            <li>ページがずれている場合は、解説上部の「ズレ − / ＋」で全問一括補正するか、各問題カード右上の設定アイコンから「今のページに設定」で個別に合わせる</li>
           </ul>
         </div>
 
@@ -1038,6 +1036,9 @@ svg.ico {
   const UP_SVG = '<svg class="ico" style="width:15px;height:15px;" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>';
   const DOWN_SVG = '<svg class="ico" style="width:15px;height:15px;" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>';
   const X_SVG = '<svg class="ico" style="width:14px;height:14px;" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+  const TUNE_SVG = '<svg class="ico" style="width:13px;height:13px;" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+
+  const SUBJECT_ORDER = ['理科', '社会', 'その他'];
 
   /* ==================== IndexedDB ==================== */
   const DB_NAME = 'LectureDeskDB';
@@ -1088,42 +1089,47 @@ svg.ico {
     });
   }
 
-  function dbClearAndImport(sessions, lessons) {
+  function dbClearAndImportLessons(lessons) {
     return new Promise((resolve, reject) => {
-      const tx = db.transaction(['sessions', 'lessons'], 'readwrite');
-      const sStore = tx.objectStore('sessions');
+      const tx = db.transaction(['lessons'], 'readwrite');
       const lStore = tx.objectStore('lessons');
-      sStore.clear();
       lStore.clear();
-      sessions.forEach(s => sStore.put(s));
       lessons.forEach(l => lStore.put(l));
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
     });
   }
 
+  /* ==================== Data Compatibility Helpers ==================== */
+  function getLessonPdf(lesson) {
+    return lesson.printPdf || lesson.teacherPdf || lesson.studentPdf || null;
+  }
+
+  function getLessonImages(lesson) {
+    if (lesson.printImages && lesson.printImages.length) return lesson.printImages;
+    if (lesson.teacherImages && lesson.teacherImages.length) return lesson.teacherImages;
+    if (lesson.studentImages && lesson.studentImages.length) return lesson.studentImages;
+    return [];
+  }
+
   /* ==================== State ==================== */
   let state = {
-    sessions: [],
     lessons: [],
     filterSubject: 'ALL',
     searchQuery: '',
     currentLessonId: null,
-    currentRole: 'student',
     currentFormat: 'images',
     viewMode: 'scroll',
     currentPage: 1,
     totalPages: 1,
     zoom: 100,
-    layout: 'split',
     fontSize: 'md',
     noteType: 'typo',
     activeBlobUrls: [],
+    pagePopTarget: null, // { qKey, qTitle, autoPage, hasManual }
     draftFiles: {
-      studentPdf: null,
-      teacherPdf: null,
-      studentImages: [],
-      teacherImages: []
+      printPdf: null,
+      printImages: []
     }
   };
 
@@ -1217,7 +1223,6 @@ svg.ico {
     return `${y}${m}${day}`;
   }
 
-
   /* ==================== PDF -> Images Auto-Converter ==================== */
   let pdfJsLoadPromise = null;
 
@@ -1309,211 +1314,168 @@ svg.ico {
 
   /* ==================== Home Rendering ==================== */
   async function loadAllData() {
-    state.sessions = (await dbGetAll('sessions')).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
     state.lessons = (await dbGetAll('lessons')).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
     renderHome();
   }
 
   function renderHome() {
-    const container = $('sessionList');
+    const container = $('subjectGroups');
     const q = state.searchQuery.trim().toLowerCase();
 
-    if (state.sessions.length === 0) {
+    if (state.lessons.length === 0) {
       container.innerHTML = `
         <div class="empty-state">
-          <p>実施回を追加して講座を整理しましょう</p>
-          <button class="primary" id="btnEmptyAddSession">実施回を追加</button>
+          <p>理科・社会の教材を登録しましょう</p>
+          <button class="primary" id="btnEmptyAddLesson">教材を追加</button>
         </div>`;
-      $('btnEmptyAddSession').onclick = () => openSessionModal();
+      $('btnEmptyAddLesson').onclick = () => openLessonModal();
       return;
     }
 
     container.innerHTML = '';
-    let renderedCount = 0;
+    const subjectsToShow = state.filterSubject === 'ALL' ? SUBJECT_ORDER : [state.filterSubject];
+    let totalRendered = 0;
 
-    state.sessions.forEach((sess, sIdx) => {
-      let lessons = state.lessons.filter(l => l.sessionId === sess.id);
-      if (state.filterSubject !== 'ALL') {
-        lessons = lessons.filter(l => l.subject === state.filterSubject);
-      }
+    subjectsToShow.forEach(subj => {
+      const subjAll = state.lessons.filter(l => (l.subject || 'その他') === subj);
+      let list = subjAll;
       if (q) {
-        const sessMatch = (sess.title || '').toLowerCase().includes(q) || (sess.date || '').includes(q);
-        if (!sessMatch) {
-          lessons = lessons.filter(l =>
-            (l.title || '').toLowerCase().includes(q) ||
-            (l.guideText || '').toLowerCase().includes(q)
-          );
-        }
+        list = list.filter(l =>
+          (l.title || '').toLowerCase().includes(q) ||
+          (l.guideText || '').toLowerCase().includes(q)
+        );
       }
-      if ((state.filterSubject !== 'ALL' || q) && lessons.length === 0) return;
+      if (state.filterSubject === 'ALL' && list.length === 0) return;
 
-      renderedCount++;
-      const card = document.createElement('div');
-      card.className = 'session-card';
-
-      const dateText = sess.date ? sess.date.replace(/-/g, '/') : '';
-      card.innerHTML = `
-        <div class="session-head">
-          <div class="session-title-wrap">
-            ${dateText ? `<span class="session-date">${escapeHtml(dateText)}</span>` : ''}
-            <span class="session-title">${escapeHtml(sess.title)}</span>
+      totalRendered += list.length;
+      const group = document.createElement('section');
+      group.className = 'subject-card';
+      group.innerHTML = `
+        <div class="subject-head">
+          <div class="subject-title-wrap">
+            <span class="subject-badge subject-${escapeHtml(subj)}" style="font-size:13px;padding:5px 12px;">${escapeHtml(subj)}</span>
+            <span class="subject-count">${list.length}教材</span>
           </div>
-          <div class="session-actions">
-            <button class="ghost icon-btn sm" data-move-sess="-1" aria-label="上へ" ${sIdx === 0 ? 'disabled' : ''}>${UP_SVG}</button>
-            <button class="ghost icon-btn sm" data-move-sess="1" aria-label="下へ" ${sIdx === state.sessions.length - 1 ? 'disabled' : ''}>${DOWN_SVG}</button>
-            <button class="ghost" style="min-height:32px;padding:4px 10px;font-size:13px;" data-edit-sess>編集</button>
-            <button class="ghost" style="min-height:32px;padding:4px 10px;font-size:13px;color:var(--danger);" data-del-sess>削除</button>
-            <button class="primary" style="min-height:32px;padding:4px 12px;font-size:13px;" data-add-lesson>＋ 講座</button>
-          </div>
+          <button class="primary" style="min-height:32px;padding:4px 12px;font-size:13px;" data-add-subj>＋ 追加</button>
         </div>
         <div class="lesson-grid"></div>
       `;
 
-      card.querySelector('[data-move-sess="-1"]').onclick = () => moveSession(sess.id, -1);
-      card.querySelector('[data-move-sess="1"]').onclick = () => moveSession(sess.id, 1);
-      card.querySelector('[data-edit-sess]').onclick = () => openSessionModal(sess);
-      card.querySelector('[data-del-sess]').onclick = () => deleteSession(sess.id);
-      card.querySelector('[data-add-lesson]').onclick = () => openLessonModal(null, sess.id);
+      group.querySelector('[data-add-subj]').onclick = () => openLessonModal(null, subj);
+      const grid = group.querySelector('.lesson-grid');
 
-      const grid = card.querySelector('.lesson-grid');
-      if (lessons.length === 0) {
-        grid.innerHTML = `<div style="color:var(--text-tertiary);font-size:13px;padding:4px 0;">講座が未登録です</div>`;
+      if (list.length === 0) {
+        grid.innerHTML = `<div style="color:var(--text-tertiary);font-size:13px;padding:4px 0;">教材が未登録です</div>`;
       } else {
-        lessons.forEach(lesson => {
-          const hasStudent = !!(lesson.studentPdf || (lesson.studentImages && lesson.studentImages.length));
-          const hasTeacher = !!(lesson.teacherPdf || (lesson.teacherImages && lesson.teacherImages.length));
+        list.forEach((lesson, idx) => {
+          const imgs = getLessonImages(lesson);
+          const pdf = getLessonPdf(lesson);
+          const hasPrint = imgs.length > 0 || !!pdf;
+          const printLabel = imgs.length > 0 ? `プリント ${imgs.length}p` : (pdf ? 'PDF済' : 'プリント未');
           const hasGuide = !!(lesson.guideText && lesson.guideText.trim());
           const typoCount = (lesson.notes || []).filter(n => n.type === 'typo').length;
+          const canReorder = !q;
 
           const lCard = document.createElement('div');
           lCard.className = 'lesson-card';
           lCard.innerHTML = `
             <div class="lesson-card-top">
-              <span class="subject-badge subject-${escapeHtml(lesson.subject)}">${escapeHtml(lesson.subject)}</span>
               <div class="lesson-title">${escapeHtml(lesson.title)}</div>
             </div>
             <div class="lesson-meta">
-              <span class="meta-chip ${hasStudent ? 'ok' : ''}">生徒用 ${hasStudent ? '済' : '未'}</span>
-              <span class="meta-chip ${hasTeacher ? 'ok' : ''}">先生用 ${hasTeacher ? '済' : '未'}</span>
+              <span class="meta-chip ${hasPrint ? 'ok' : ''}">${escapeHtml(printLabel)}</span>
               <span class="meta-chip ${hasGuide ? 'ok' : ''}">解説 ${hasGuide ? '済' : '未'}</span>
               ${typoCount > 0 ? `<span class="meta-chip warn">誤植 ${typoCount}</span>` : ''}
             </div>
             <div class="lesson-card-foot">
-              <button class="ghost" style="min-height:30px;padding:4px 10px;font-size:12px;" data-edit-l>編集</button>
-              <button class="primary" style="min-height:30px;padding:4px 14px;font-size:12px;border-radius:999px;" data-open-l>開く</button>
+              <div class="lesson-order-btns">
+                ${canReorder ? `
+                  <button class="ghost icon-btn sm" data-move="-1" aria-label="前へ" ${idx === 0 ? 'disabled' : ''}>${UP_SVG}</button>
+                  <button class="ghost icon-btn sm" data-move="1" aria-label="後へ" ${idx === list.length - 1 ? 'disabled' : ''}>${DOWN_SVG}</button>
+                ` : ''}
+              </div>
+              <div class="lesson-card-actions">
+                <button class="ghost" style="min-height:30px;padding:4px 10px;font-size:12px;" data-edit-l>編集</button>
+                <button class="primary" style="min-height:30px;padding:4px 14px;font-size:12px;border-radius:999px;" data-open-l>開く</button>
+              </div>
             </div>
           `;
+
+          if (canReorder) {
+            lCard.querySelector('[data-move="-1"]').onclick = (e) => {
+              e.stopPropagation();
+              moveLessonInSubject(subj, lesson.id, -1);
+            };
+            lCard.querySelector('[data-move="1"]').onclick = (e) => {
+              e.stopPropagation();
+              moveLessonInSubject(subj, lesson.id, 1);
+            };
+          }
           lCard.onclick = (e) => {
             if (e.target.closest('[data-edit-l]')) {
               e.stopPropagation();
               openLessonModal(lesson);
               return;
             }
+            if (e.target.closest('[data-move]')) return;
             openClassView(lesson.id);
           };
           grid.appendChild(lCard);
         });
       }
 
-      container.appendChild(card);
+      container.appendChild(group);
     });
 
-    if (renderedCount === 0) {
-      container.innerHTML = `<div class="empty-state"><p>該当する講座がありません</p></div>`;
+    if (totalRendered === 0 && q) {
+      container.innerHTML = `<div class="empty-state"><p>該当する教材がありません</p></div>`;
     }
   }
 
-  async function moveSession(id, dir) {
-    const idx = state.sessions.findIndex(s => s.id === id);
+  async function moveLessonInSubject(subject, id, dir) {
+    const subjLessons = state.lessons.filter(l => (l.subject || 'その他') === subject);
+    const idx = subjLessons.findIndex(l => l.id === id);
     const target = idx + dir;
-    if (idx < 0 || target < 0 || target >= state.sessions.length) return;
-    const arr = [...state.sessions];
-    [arr[idx], arr[target]] = [arr[target], arr[idx]];
-    for (let i = 0; i < arr.length; i++) {
-      arr[i].order = i;
-      await dbPut('sessions', arr[i]);
+    if (idx < 0 || target < 0 || target >= subjLessons.length) return;
+    [subjLessons[idx], subjLessons[target]] = [subjLessons[target], subjLessons[idx]];
+    for (let i = 0; i < subjLessons.length; i++) {
+      subjLessons[i].order = i;
+      await dbPut('lessons', subjLessons[i]);
     }
     await loadAllData();
   }
 
-  async function deleteSession(id) {
-    const childLessons = state.lessons.filter(l => l.sessionId === id);
-    const msg = childLessons.length > 0
-      ? `この実施回と中の講座（${childLessons.length}件）を削除しますか？`
-      : 'この実施回を削除しますか？';
-    if (!confirm(msg)) return;
-    await dbDelete('sessions', id);
-    for (const l of childLessons) await dbDelete('lessons', l.id);
-    await loadAllData();
-    showToast('削除しました');
-  }
-
-  /* ==================== Modals ==================== */
-  function openSessionModal(sess = null) {
-    $('sessionModalTitle').textContent = sess ? '実施回を編集' : '実施回を追加';
-    $('sessionIdInput').value = sess ? sess.id : '';
-    $('sessionDateInput').value = sess ? (sess.date || '') : new Date().toISOString().slice(0, 10);
-    $('sessionTitleInput').value = sess ? (sess.title || '') : '';
-    $('sessionModalBackdrop').classList.remove('hidden');
-  }
-
-  async function saveSession() {
-    const id = $('sessionIdInput').value || uid();
-    const date = $('sessionDateInput').value;
-    const title = $('sessionTitleInput').value.trim() || date || '無題の回';
-    const existing = state.sessions.find(s => s.id === id);
-    const item = {
-      id, date, title,
-      order: existing ? existing.order : state.sessions.length,
-      createdAt: existing ? existing.createdAt : Date.now()
-    };
-    await dbPut('sessions', item);
-    $('sessionModalBackdrop').classList.add('hidden');
-    await loadAllData();
-    showToast('保存しました');
-  }
-
+  /* ==================== Lesson Modal ==================== */
   function updateDraftFileStatus() {
-    const fmt = (pdf, imgs) => {
-      const parts = [];
-      if (pdf) parts.push(`PDF: ${pdf.name}`);
-      if (imgs && imgs.length) parts.push(`画像: ${imgs.length}枚`);
-      return parts.length ? parts.join(' / ') : '未登録';
-    };
-    $('studentFileStatus').textContent = fmt(state.draftFiles.studentPdf, state.draftFiles.studentImages);
-    $('teacherFileStatus').textContent = fmt(state.draftFiles.teacherPdf, state.draftFiles.teacherImages);
+    const parts = [];
+    if (state.draftFiles.printPdf) parts.push(`PDF: ${state.draftFiles.printPdf.name}`);
+    if (state.draftFiles.printImages && state.draftFiles.printImages.length) {
+      parts.push(`展開済み: ${state.draftFiles.printImages.length}ページ`);
+    }
+    $('printFileStatus').textContent = parts.length ? parts.join(' / ') : '未登録';
   }
 
-  function openLessonModal(lesson = null, defaultSessionId = null) {
-    const sel = $('lessonSessionSelect');
-    sel.innerHTML = state.sessions.map(s =>
-      `<option value="${escapeHtml(s.id)}">${escapeHtml((s.date ? s.date + ' ' : '') + s.title)}</option>`
-    ).join('');
-
-    $('lessonModalTitle').textContent = lesson ? '講座を編集' : '講座を登録';
+  function openLessonModal(lesson = null, defaultSubject = null) {
+    $('lessonModalTitle').textContent = lesson ? '教材を編集' : '教材を登録';
     $('lessonIdInput').value = lesson ? lesson.id : '';
-    sel.value = lesson ? lesson.sessionId : (defaultSessionId || (state.sessions[0] && state.sessions[0].id) || '');
-    $('lessonSubjectSelect').value = lesson ? (lesson.subject || '理科') : '理科';
+    const subj = lesson ? (lesson.subject || '理科') : (defaultSubject || (state.filterSubject !== 'ALL' ? state.filterSubject : '理科'));
+    $('lessonSubjectSelect').value = subj;
     $('lessonTitleInput').value = lesson ? (lesson.title || '') : '';
     $('lessonGuideInput').value = lesson ? (lesson.guideText || '') : '';
 
     state.draftFiles = {
-      studentPdf: lesson ? (lesson.studentPdf || null) : null,
-      teacherPdf: lesson ? (lesson.teacherPdf || null) : null,
-      studentImages: lesson ? [...(lesson.studentImages || [])] : [],
-      teacherImages: lesson ? [...(lesson.teacherImages || [])] : []
+      printPdf: lesson ? getLessonPdf(lesson) : null,
+      printImages: lesson ? [...getLessonImages(lesson)] : []
     };
-    $('inputStudentPdf').value = '';
-    $('inputTeacherPdf').value = '';
-    $('inputStudentImgs').value = '';
-    $('inputTeacherImgs').value = '';
+    $('inputPrintPdf').value = '';
+    $('inputPrintImgs').value = '';
     updateDraftFileStatus();
 
     const delBtn = $('btnDeleteLessonModal');
     if (lesson) {
       delBtn.classList.remove('hidden');
       delBtn.onclick = async () => {
-        if (!confirm('この講座を削除しますか？')) return;
+        if (!confirm('この教材を削除しますか？')) return;
         await dbDelete('lessons', lesson.id);
         $('lessonModalBackdrop').classList.add('hidden');
         if (state.currentLessonId === lesson.id) closeClassView();
@@ -1529,20 +1491,23 @@ svg.ico {
 
   async function saveLesson() {
     const id = $('lessonIdInput').value || uid();
-    const sessionId = $('lessonSessionSelect').value;
     const subject = $('lessonSubjectSelect').value;
-    const title = $('lessonTitleInput').value.trim() || '無題の講座';
+    const title = $('lessonTitleInput').value.trim() || '無題の教材';
     const guideText = $('lessonGuideInput').value;
     const existing = state.lessons.find(l => l.id === id);
 
+    const subjCount = state.lessons.filter(l => (l.subject || 'その他') === subject).length;
     const item = {
-      id, sessionId, subject, title, guideText,
-      studentPdf: state.draftFiles.studentPdf,
-      teacherPdf: state.draftFiles.teacherPdf,
-      studentImages: state.draftFiles.studentImages,
-      teacherImages: state.draftFiles.teacherImages,
+      id,
+      subject,
+      title,
+      guideText,
+      printPdf: state.draftFiles.printPdf,
+      printImages: state.draftFiles.printImages,
+      pageOffset: existing ? (existing.pageOffset || 0) : 0,
+      pageOverrides: existing ? (existing.pageOverrides || {}) : {},
       notes: existing ? (existing.notes || []) : [],
-      order: existing ? existing.order : state.lessons.length,
+      order: existing ? existing.order : subjCount,
       updatedAt: Date.now()
     };
 
@@ -1568,10 +1533,6 @@ svg.ico {
     const lesson = getCurrentLesson();
     if (!lesson) return;
 
-    const hasStudent = !!(lesson.studentPdf || (lesson.studentImages && lesson.studentImages.length));
-    const hasTeacher = !!(lesson.teacherPdf || (lesson.teacherImages && lesson.teacherImages.length));
-    state.currentRole = hasStudent ? 'student' : (hasTeacher ? 'teacher' : 'student');
-
     $('homeView').classList.add('hidden');
     $('classView').classList.remove('hidden');
     renderClassView();
@@ -1579,6 +1540,7 @@ svg.ico {
 
   function closeClassView() {
     revokeBlobUrls();
+    closePagePop();
     state.currentLessonId = null;
     $('classView').classList.add('hidden');
     $('homeView').classList.remove('hidden');
@@ -1591,38 +1553,45 @@ svg.ico {
     if (!lesson) return;
 
     const badge = $('classSubjectBadge');
-    badge.className = `subject-badge subject-${lesson.subject}`;
-    badge.textContent = lesson.subject;
+    badge.className = `subject-badge subject-${lesson.subject || 'その他'}`;
+    badge.textContent = lesson.subject || 'その他';
     $('classTitle').textContent = lesson.title;
 
-    updateRoleButtons();
+    updateOffsetDisplay();
     renderLeftPane();
     renderGuidePane();
     renderNotesList();
   }
 
-  function updateRoleButtons() {
-    document.querySelectorAll('#roleSeg button').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.role === state.currentRole);
-    });
+  function updateOffsetDisplay() {
+    const lesson = getCurrentLesson();
+    const off = (lesson && lesson.pageOffset) || 0;
+    const el = $('offsetVal');
+    el.textContent = off === 0 ? 'ズレ 0' : `ズレ ${off > 0 ? '+' : ''}${off}`;
+    el.classList.toggle('nonzero', off !== 0);
   }
 
-  function getRoleMedia(lesson, role) {
-    const imgs = role === 'student' ? (lesson.studentImages || []) : (lesson.teacherImages || []);
-    const pdf = role === 'student' ? lesson.studentPdf : lesson.teacherPdf;
-    return { imgs, pdf };
+  async function adjustPageOffset(delta, reset = false) {
+    const lesson = getCurrentLesson();
+    if (!lesson) return;
+    lesson.pageOffset = reset ? 0 : ((lesson.pageOffset || 0) + delta);
+    await dbPut('lessons', lesson);
+    updateOffsetDisplay();
+    renderGuidePane();
+    showToast(lesson.pageOffset === 0 ? 'ページ補正を0に戻しました' : `全体ページ補正: ${lesson.pageOffset > 0 ? '+' : ''}${lesson.pageOffset}`);
   }
 
+  /* ==================== Left Pane (Print Viewer) ==================== */
   let activeRenderToken = 0;
 
   async function renderLeftPane(preservePage = false) {
     const lesson = getCurrentLesson();
     if (!lesson) return;
     const renderToken = ++activeRenderToken;
-    const role = state.currentRole;
     revokeBlobUrls();
 
-    const { imgs, pdf } = getRoleMedia(lesson, role);
+    const imgs = getLessonImages(lesson);
+    const pdf = getLessonPdf(lesson);
     const openTabBtn = $('btnOpenPdfTab');
     const stage = $('printStage');
 
@@ -1644,14 +1613,13 @@ svg.ico {
       updatePageControls();
       stage.innerHTML = `
         <div class="pane-empty">
-          <div>${role === 'student' ? '生徒用' : '先生用'}プリントが未登録です</div>
+          <div>指導用プリントが未登録です</div>
           <button class="primary" id="btnQuickUpload">プリントを登録</button>
         </div>`;
       $('btnQuickUpload').onclick = () => openLessonModal(lesson);
       return;
     }
 
-    // Auto-expand PDF to images if images are not generated yet (fixes iPadOS Safari iframe PDF 1-page lock)
     if (imgs.length === 0 && pdf) {
       stage.innerHTML = `
         <div class="pdf-progress-box">
@@ -1666,15 +1634,14 @@ svg.ico {
           if (txt) txt.textContent = `PDFを展開中... (${cur} / ${tot})`;
           if (bar) bar.style.width = `${Math.round((cur / tot) * 100)}%`;
         });
-        if (role === 'student') lesson.studentImages = converted;
-        else lesson.teacherImages = converted;
+        lesson.printPdf = pdf;
+        lesson.printImages = converted;
         await dbPut('lessons', lesson);
         if (renderToken !== activeRenderToken) return;
         renderImagePages(converted);
         return;
-      } catch (err) {
+      } catch (_) {
         if (renderToken !== activeRenderToken) return;
-        // Offline fallback: show iframe + open in new tab
         state.currentFormat = 'pdf';
         state.totalPages = 999;
         const blobUrl = dataUrlToBlobUrl(pdf.dataUrl);
@@ -1758,7 +1725,8 @@ svg.ico {
     const lesson = getCurrentLesson();
     if (!lesson) return;
     const p = Math.max(1, parseInt(pageNum, 10) || 1);
-    const { imgs, pdf } = getRoleMedia(lesson, state.currentRole);
+    const imgs = getLessonImages(lesson);
+    const pdf = getLessonPdf(lesson);
 
     if (state.currentFormat === 'images' && imgs.length > 0) {
       state.currentPage = Math.min(p, imgs.length);
@@ -1801,7 +1769,6 @@ svg.ico {
     }, 90);
   });
 
-  // Swipe gesture for page turn on printStage (works in both single mode and unzoomed scroll mode)
   (function initPrintSwipe() {
     const stage = $('printStage');
     let startX = 0, startY = 0, startTime = 0, tracking = false;
@@ -1822,10 +1789,8 @@ svg.ico {
       const dx = e.changedTouches[0].clientX - startX;
       const dy = e.changedTouches[0].clientY - startY;
       const dt = Date.now() - startTime;
-      // Horizontal swipe: fast enough, >= 48px, clearly horizontal
       if (dt < 550 && Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
         if (state.zoom > 105) {
-          // If zoomed in single mode, only swipe at horizontal scroll edges
           if (dx < 0 && stage.scrollLeft + stage.clientWidth < stage.scrollWidth - 8) return;
           if (dx > 0 && stage.scrollLeft > 8) return;
         }
@@ -1837,6 +1802,58 @@ svg.ico {
       }
     }, { passive: true });
   })();
+
+  /* ==================== Page Override Popover ==================== */
+  function openPagePop(anchorBtn, qKey, qTitle, currentEffectivePage, hasManual) {
+    state.pagePopTarget = { qKey, qTitle };
+    const pop = $('pagePop');
+    $('pagePopTitle').textContent = `${qTitle} の対応ページ`;
+    $('btnSyncCurrentPage').textContent = `今のページ (p.${state.currentPage}) に設定`;
+    $('pagePopInput').value = currentEffectivePage || state.currentPage;
+    $('btnResetPagePop').classList.toggle('hidden', !hasManual);
+
+    pop.classList.remove('hidden');
+    const rect = anchorBtn.getBoundingClientRect();
+    const popW = 248;
+    const popH = pop.offsetHeight || 160;
+    let left = Math.min(window.innerWidth - popW - 12, Math.max(12, rect.right - popW));
+    let top = rect.bottom + 8;
+    if (top + popH > window.innerHeight - 12) {
+      top = Math.max(12, rect.top - popH - 8);
+    }
+    pop.style.left = `${left}px`;
+    pop.style.top = `${top}px`;
+  }
+
+  function closePagePop() {
+    $('pagePop').classList.add('hidden');
+    state.pagePopTarget = null;
+  }
+
+  async function setManualPage(pageNum) {
+    const lesson = getCurrentLesson();
+    if (!lesson || !state.pagePopTarget) return;
+    const p = Math.max(1, parseInt(pageNum, 10) || 1);
+    lesson.pageOverrides = lesson.pageOverrides || {};
+    lesson.pageOverrides[state.pagePopTarget.qKey] = p;
+    await dbPut('lessons', lesson);
+    const label = state.pagePopTarget.qTitle;
+    closePagePop();
+    renderGuidePane();
+    showToast(`${label} → p.${p} に設定`);
+  }
+
+  async function resetManualPage() {
+    const lesson = getCurrentLesson();
+    if (!lesson || !state.pagePopTarget) return;
+    if (lesson.pageOverrides) {
+      delete lesson.pageOverrides[state.pagePopTarget.qKey];
+    }
+    await dbPut('lessons', lesson);
+    closePagePop();
+    renderGuidePane();
+    showToast('自動検出に戻しました');
+  }
 
   /* ==================== Guide Parser & Renderer ==================== */
   function extractPageNumber(str) {
@@ -1928,6 +1945,7 @@ svg.ico {
     const lesson = getCurrentLesson();
     const container = $('guideContent');
     const jumpBar = $('jumpBar');
+    const prevScroll = $('guideScroll').scrollTop;
     container.innerHTML = '';
     jumpBar.innerHTML = '';
 
@@ -1942,6 +1960,9 @@ svg.ico {
       $('btnQuickEditGuide').onclick = () => openLessonModal(lesson);
       return;
     }
+
+    const overrides = (lesson && lesson.pageOverrides) || {};
+    const offset = (lesson && lesson.pageOffset) || 0;
 
     const lines = text.replace(/\r\n/g, '\n').split('\n');
     const jumpItems = [];
@@ -2019,10 +2040,11 @@ svg.ico {
         finishCard();
         const title = line.replace(/^###\s+/, '').trim();
         const id = `q-${++qIdx}`;
-        const pageNum = extractPageNumber(title);
+        const qKey = `q${qIdx}:${title.slice(0, 24)}`;
+        const autoPage = extractPageNumber(title);
         const shortMatch = title.match(/(問\s*\d+(?:[・,]\s*問?\s*\d+)?)/);
         const shortLabel = shortMatch ? shortMatch[1].replace(/\s+/g, '') : title.slice(0, 10);
-        currentCard = { id, title, pageNum, shortLabel, blocks: [] };
+        currentCard = { id, qKey, title, autoPage, shortLabel, blocks: [] };
         jumpItems.push({ id, label: shortLabel, isSection: false });
         return;
       }
@@ -2031,7 +2053,7 @@ svg.ico {
       if (subTitle) {
         if (!currentCard) {
           const id = `q-${++qIdx}`;
-          currentCard = { id, title: '解説', pageNum: null, shortLabel: '解説', blocks: [] };
+          currentCard = { id, qKey: `q${qIdx}:default`, title: '解説', autoPage: null, shortLabel: '解説', blocks: [] };
         }
         finishBlock();
         currentBlock = { title: subTitle, cls: classifyBlock(subTitle), lines: [] };
@@ -2040,7 +2062,7 @@ svg.ico {
 
       if (!currentCard) {
         const id = `q-${++qIdx}`;
-        currentCard = { id, title: '解説', pageNum: null, shortLabel: '解説', blocks: [] };
+        currentCard = { id, qKey: `q${qIdx}:default`, title: '解説', autoPage: null, shortLabel: '解説', blocks: [] };
       }
       if (!currentBlock) {
         currentBlock = { title: '', cls: 'type-explain', lines: [] };
@@ -2082,6 +2104,11 @@ svg.ico {
         container.appendChild(h);
       } else if (node.type === 'question') {
         const q = node.data;
+        const hasManual = Object.prototype.hasOwnProperty.call(overrides, q.qKey);
+        const effectivePage = hasManual
+          ? overrides[q.qKey]
+          : (q.autoPage ? Math.max(1, q.autoPage + offset) : null);
+
         const card = document.createElement('article');
         card.id = q.id;
         card.className = 'g-q-card';
@@ -2093,12 +2120,19 @@ svg.ico {
           </div>
         `).join('');
 
+        const pageControlHtml = effectivePage
+          ? `<div class="page-pill-group ${hasManual ? 'manual' : ''}">
+               <button class="page-jump-btn" data-jump-page="${effectivePage}">p.${effectivePage}</button>
+               <button class="page-edit-btn" data-edit-page aria-label="対応ページを変更">${TUNE_SVG}</button>
+             </div>`
+          : `<button class="page-set-empty-btn" data-edit-page>p.設定</button>`;
+
         card.innerHTML = `
           <div class="g-q-head">
             <div class="g-q-title">${escapeHtml(q.title)}</div>
             <div class="g-q-actions">
-              ${q.pageNum ? `<button class="page-jump-btn" data-jump-page="${q.pageNum}">p.${q.pageNum}</button>` : ''}
-              <button class="memo-quick-btn ghost" data-memo-q="${escapeHtml(q.shortLabel + (q.pageNum ? ' p.' + q.pageNum : ''))}">＋メモ</button>
+              ${pageControlHtml}
+              <button class="memo-quick-btn ghost" data-memo-q="${escapeHtml(q.shortLabel + (effectivePage ? ' p.' + effectivePage : ''))}">＋メモ</button>
             </div>
           </div>
           <div class="g-q-body">${blocksHtml}</div>
@@ -2109,6 +2143,13 @@ svg.ico {
           pBtn.onclick = () => {
             goToPage(parseInt(pBtn.dataset.jumpPage, 10));
             showToast(`p.${pBtn.dataset.jumpPage}`);
+          };
+        }
+        const eBtn = card.querySelector('[data-edit-page]');
+        if (eBtn) {
+          eBtn.onclick = (e) => {
+            e.stopPropagation();
+            openPagePop(eBtn, q.qKey, q.shortLabel, effectivePage, hasManual);
           };
         }
         const mBtn = card.querySelector('[data-memo-q]');
@@ -2129,11 +2170,13 @@ svg.ico {
         container.appendChild(qaCard);
       }
     });
+
+    if (prevScroll > 0) $('guideScroll').scrollTop = prevScroll;
   }
 
-  // Highlight active question chip on guide scroll
   let guideScrollTimer = null;
   $('guideScroll').addEventListener('scroll', () => {
+    closePagePop();
     clearTimeout(guideScrollTimer);
     guideScrollTimer = setTimeout(() => {
       const scroller = $('guideScroll');
@@ -2228,15 +2271,7 @@ svg.ico {
     const text = `【${lesson.title}】\n` + notes.map(n =>
       `- [${n.type === 'typo' ? '誤植' : '補足'}] ${n.qLabel ? n.qLabel + '：' : ''}${n.text}`
     ).join('\n');
-    try {
-      await navigator.clipboard.writeText(text);
-      showToast('コピーしました');
-    } catch (_) {
-      const ta = document.createElement('textarea');
-      ta.value = text; document.body.appendChild(ta); ta.select();
-      document.execCommand('copy'); document.body.removeChild(ta);
-      showToast('コピーしました');
-    }
+    await copyTextToClipboard(text);
   }
 
   /* ==================== Timer ==================== */
@@ -2328,9 +2363,8 @@ svg.ico {
   async function exportBackup() {
     const payload = {
       app: 'juken-taisaku-koza',
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
-      sessions: state.sessions,
       lessons: state.lessons
     };
     const json = JSON.stringify(payload);
@@ -2362,14 +2396,14 @@ svg.ico {
     try {
       const text = await file.text();
       const data = JSON.parse(text);
-      if (!Array.isArray(data.sessions) || !Array.isArray(data.lessons)) {
+      if (!Array.isArray(data.lessons)) {
         alert('バックアップファイルの形式が正しくありません。');
         return;
       }
-      if (!confirm(`現在のデータを上書きして復元しますか？（実施回 ${data.sessions.length}件 / 講座 ${data.lessons.length}件）`)) {
+      if (!confirm(`現在のデータを上書きして復元しますか？（教材 ${data.lessons.length}件）`)) {
         return;
       }
-      await dbClearAndImport(data.sessions, data.lessons);
+      await dbClearAndImportLessons(data.lessons);
       await loadAllData();
       showToast('復元しました');
     } catch (_) {
@@ -2377,9 +2411,25 @@ svg.ico {
     }
   }
 
+  async function copyTextToClipboard(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast('コピーしました');
+    } catch (_) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('コピーしました');
+    }
+  }
+
   /* ==================== Event Bindings ==================== */
-  $('btnNewSession').onclick = () => openSessionModal();
-  $('btnSaveSession').onclick = saveSession;
+  $('btnNewLesson').onclick = () => openLessonModal();
   $('btnSaveLesson').onclick = saveLesson;
   $('btnBackup').onclick = exportBackup;
   $('inputRestore').onchange = (e) => {
@@ -2406,67 +2456,40 @@ svg.ico {
     renderHome();
   };
 
-  async function handlePdfUpload(file, role) {
-    const dataUrl = await readFileAsDataURL(file);
-    const statusEl = role === 'student' ? $('studentFileStatus') : $('teacherFileStatus');
-    if (role === 'student') {
-      state.draftFiles.studentPdf = { name: file.name, dataUrl };
-      state.draftFiles.studentImages = [];
-    } else {
-      state.draftFiles.teacherPdf = { name: file.name, dataUrl };
-      state.draftFiles.teacherImages = [];
-    }
-    statusEl.textContent = `PDF展開中: ${file.name}...`;
+  $('inputPrintPdf').onchange = async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const dataUrl = await readFileAsDataURL(f);
+    state.draftFiles.printPdf = { name: f.name, dataUrl };
+    state.draftFiles.printImages = [];
+    $('printFileStatus').textContent = `PDF展開中: ${f.name}...`;
     try {
       const imgs = await convertPdfDataUrlToImages(dataUrl, (cur, tot) => {
-        statusEl.textContent = `PDF展開中 (${cur} / ${tot})...`;
+        $('printFileStatus').textContent = `PDF展開中 (${cur} / ${tot})...`;
       });
-      if (role === 'student') state.draftFiles.studentImages = imgs;
-      else state.draftFiles.teacherImages = imgs;
+      state.draftFiles.printImages = imgs;
       updateDraftFileStatus();
       showToast(`${imgs.length}ページを展開しました`);
     } catch (_) {
       updateDraftFileStatus();
       showToast('PDFを登録しました');
     }
-  }
+  };
 
-  $('inputStudentPdf').onchange = async (e) => {
-    const f = e.target.files[0];
-    if (f) await handlePdfUpload(f, 'student');
-  };
-  $('inputTeacherPdf').onchange = async (e) => {
-    const f = e.target.files[0];
-    if (f) await handlePdfUpload(f, 'teacher');
-  };
-  $('inputStudentImgs').onchange = async (e) => {
+  $('inputPrintImgs').onchange = async (e) => {
     const files = Array.from(e.target.files).sort((a, b) => a.name.localeCompare(b.name, 'ja', { numeric: true }));
     if (!files.length) return;
     showToast('画像を最適化中...');
     const arr = [];
     for (const f of files) arr.push(await compressImage(f));
-    state.draftFiles.studentImages = arr;
+    state.draftFiles.printImages = arr;
     updateDraftFileStatus();
     showToast(`${arr.length}枚を登録しました`);
   };
-  $('inputTeacherImgs').onchange = async (e) => {
-    const files = Array.from(e.target.files).sort((a, b) => a.name.localeCompare(b.name, 'ja', { numeric: true }));
-    if (!files.length) return;
-    showToast('画像を最適化中...');
-    const arr = [];
-    for (const f of files) arr.push(await compressImage(f));
-    state.draftFiles.teacherImages = arr;
-    updateDraftFileStatus();
-    showToast(`${arr.length}枚を登録しました`);
-  };
-  $('btnClearStudent').onclick = () => {
-    state.draftFiles.studentPdf = null;
-    state.draftFiles.studentImages = [];
-    updateDraftFileStatus();
-  };
-  $('btnClearTeacher').onclick = () => {
-    state.draftFiles.teacherPdf = null;
-    state.draftFiles.teacherImages = [];
+
+  $('btnClearPrint').onclick = () => {
+    state.draftFiles.printPdf = null;
+    state.draftFiles.printImages = [];
     updateDraftFileStatus();
   };
 
@@ -2479,20 +2502,19 @@ svg.ico {
   $('btnCopyTypos').onclick = () => copyNotes(true);
   $('btnCopyAllNotes').onclick = () => copyNotes(false);
 
+  $('btnOffsetMinus').onclick = () => adjustPageOffset(-1);
+  $('btnOffsetPlus').onclick = () => adjustPageOffset(1);
+  $('offsetVal').onclick = () => adjustPageOffset(0, true);
+
+  $('btnSyncCurrentPage').onclick = () => setManualPage(state.currentPage);
+  $('btnSavePagePop').onclick = () => setManualPage($('pagePopInput').value);
+  $('btnResetPagePop').onclick = resetManualPage;
+
   document.querySelectorAll('#noteTypeSeg button').forEach(btn => {
     btn.onclick = () => {
       document.querySelectorAll('#noteTypeSeg button').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       state.noteType = btn.dataset.type;
-    };
-  });
-
-  document.querySelectorAll('#roleSeg button').forEach(btn => {
-    btn.onclick = () => {
-      if (state.currentRole === btn.dataset.role) return;
-      state.currentRole = btn.dataset.role;
-      updateRoleButtons();
-      renderLeftPane(true);
     };
   });
 
@@ -2550,30 +2572,8 @@ svg.ico {
     b.onclick = () => setTimerMinutes(parseInt(b.dataset.min, 10));
   });
   $('btnTimerSetCustom').onclick = () => setTimerMinutes(parseInt($('timerCustomMin').value, 10) || 5);
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('#timerWrap')) $('timerPop').classList.add('hidden');
-  });
 
-  async function copyTextToClipboard(text) {
-    try {
-      await navigator.clipboard.writeText(text);
-      showToast('コピーしました');
-    } catch (_) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      showToast('コピーしました');
-    }
-  }
-
-  $('btnOpenHelp').onclick = () => {
-    $('helpModalBackdrop').classList.remove('hidden');
-  };
+  $('btnOpenHelp').onclick = () => $('helpModalBackdrop').classList.remove('hidden');
 
   document.querySelectorAll('#helpTabSeg button').forEach(btn => {
     btn.onclick = () => {
@@ -2596,6 +2596,11 @@ svg.ico {
     const pre = $('prompt-p1');
     if (pre) copyTextToClipboard(pre.textContent.trim());
   };
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#timerWrap')) $('timerPop').classList.add('hidden');
+    if (!e.target.closest('#pagePop') && !e.target.closest('[data-edit-page]')) closePagePop();
+  });
 
   /* ==================== Init ==================== */
   openDB().then(loadAllData).catch(() => alert('データベースの初期化に失敗しました。'));
