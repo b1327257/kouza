@@ -595,6 +595,31 @@ svg.ico {
 .field-head-row {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
 }
+
+/* Swipe Single-Page Mode & PDF Converting Overlay */
+.print-pages.single-mode {
+  justify-content: flex-start;
+  min-height: 100%;
+}
+.print-pages.single-mode .print-page-item {
+  display: none;
+}
+.print-pages.single-mode .print-page-item.is-current {
+  display: block;
+}
+.pdf-progress-box {
+  height: 100%; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 14px; padding: 28px; text-align: center;
+  color: var(--text);
+}
+.pdf-progress-bar-wrap {
+  width: min(260px, 80%); height: 6px; border-radius: 999px;
+  background: rgba(0, 0, 0, 0.1); overflow: hidden;
+}
+.pdf-progress-bar {
+  height: 100%; width: 0%; background: var(--primary);
+  border-radius: 999px; transition: width .18s var(--ease);
+}
 </style>
 </head>
 <body>
@@ -708,9 +733,9 @@ svg.ico {
             <button data-role="student" class="active mode-student">生徒用</button>
             <button data-role="teacher" class="mode-teacher">先生用</button>
           </div>
-          <div class="seg hidden" id="formatSeg">
-            <button data-fmt="images" class="active">画像</button>
-            <button data-fmt="pdf">PDF</button>
+          <div class="seg" id="viewModeSeg">
+            <button data-vmode="scroll" class="active">縦</button>
+            <button data-vmode="single">めくり</button>
           </div>
         </div>
 
@@ -974,7 +999,7 @@ svg.ico {
         <div class="guide-step-card">
           <div class="guide-step-title"><span class="step-num">2</span>授業中の操作</div>
           <ul class="guide-step-list">
-            <li>左上の「生徒用」「先生用」で、表示中のページ番号を保ったまま切り替える</li>
+            <li>左上の「生徒用」「先生用」で表示中のページ番号を保ったまま切り替え、「縦」「めくり」でスクロール／左右スワイプを切り替える</li>
             <li>右上のジャンプバーで問題へ移動し、各問題カードの「p.○」で左側の該当ページへ連動移動する</li>
             <li>中央の境界バーをドラッグして分割比率を調整する（ダブルタップで50:50に復元）</li>
           </ul>
@@ -1086,6 +1111,7 @@ svg.ico {
     currentLessonId: null,
     currentRole: 'student',
     currentFormat: 'images',
+    viewMode: 'scroll',
     currentPage: 1,
     totalPages: 1,
     zoom: 100,
@@ -1189,6 +1215,96 @@ svg.ico {
     const m = String(d.getMonth() + 1).padStart(2, '0');
     const day = String(d.getDate()).padStart(2, '0');
     return `${y}${m}${day}`;
+  }
+
+
+  /* ==================== PDF -> Images Auto-Converter ==================== */
+  let pdfJsLoadPromise = null;
+
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.async = true;
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error('Script load failed: ' + src));
+      document.head.appendChild(s);
+    });
+  }
+
+  function loadPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (pdfJsLoadPromise) return pdfJsLoadPromise;
+    const sources = [
+      {
+        lib: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+        worker: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
+        cmaps: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/'
+      },
+      {
+        lib: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
+        worker: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js',
+        cmaps: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/'
+      }
+    ];
+    pdfJsLoadPromise = (async () => {
+      for (const src of sources) {
+        try {
+          await loadScript(src.lib);
+          if (window.pdfjsLib) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = src.worker;
+            window.__pdfCMapUrl = src.cmaps;
+            return window.pdfjsLib;
+          }
+        } catch (_) {}
+      }
+      pdfJsLoadPromise = null;
+      throw new Error('PDFエンジンの読み込みに失敗しました');
+    })();
+    return pdfJsLoadPromise;
+  }
+
+  function dataUrlToUint8Array(dataUrl) {
+    const base64 = dataUrl.split(',')[1];
+    const bin = atob(base64);
+    const u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return u8;
+  }
+
+  async function convertPdfDataUrlToImages(dataUrl, onProgress) {
+    const pdfjsLib = await loadPdfJs();
+    const u8 = dataUrlToUint8Array(dataUrl);
+    const loadingTask = pdfjsLib.getDocument({
+      data: u8,
+      cMapUrl: window.__pdfCMapUrl || 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/',
+      cMapPacked: true
+    });
+    const pdfDoc = await loadingTask.promise;
+    const total = pdfDoc.numPages;
+    const images = [];
+
+    for (let i = 1; i <= total; i++) {
+      if (onProgress) onProgress(i, total);
+      const page = await pdfDoc.getPage(i);
+      const baseVp = page.getViewport({ scale: 1 });
+      const maxEdge = Math.max(baseVp.width, baseVp.height);
+      const scale = Math.min(2.0, Math.max(1.2, 1400 / maxEdge));
+      const vp = page.getViewport({ scale });
+
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(vp.width);
+      canvas.height = Math.round(vp.height);
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      await page.render({ canvasContext: ctx, viewport: vp }).promise;
+      images.push(canvas.toDataURL('image/jpeg', 0.82));
+      canvas.width = 0;
+      canvas.height = 0;
+    }
+    return images;
   }
 
   /* ==================== Home Rendering ==================== */
@@ -1497,84 +1613,131 @@ svg.ico {
     return { imgs, pdf };
   }
 
-  function renderLeftPane(preservePage = false) {
+  let activeRenderToken = 0;
+
+  async function renderLeftPane(preservePage = false) {
     const lesson = getCurrentLesson();
     if (!lesson) return;
+    const renderToken = ++activeRenderToken;
+    const role = state.currentRole;
     revokeBlobUrls();
 
-    const { imgs, pdf } = getRoleMedia(lesson, state.currentRole);
-    const fmtSeg = $('formatSeg');
+    const { imgs, pdf } = getRoleMedia(lesson, role);
     const openTabBtn = $('btnOpenPdfTab');
     const stage = $('printStage');
 
-    if (imgs.length > 0 && pdf) {
-      fmtSeg.classList.remove('hidden');
-    } else {
-      fmtSeg.classList.add('hidden');
-      state.currentFormat = imgs.length > 0 ? 'images' : 'pdf';
-    }
-
-    document.querySelectorAll('#formatSeg button').forEach(b => {
-      b.classList.toggle('active', b.dataset.fmt === state.currentFormat);
+    document.querySelectorAll('#viewModeSeg button').forEach(b => {
+      b.classList.toggle('active', b.dataset.vmode === state.viewMode);
     });
 
-    if (imgs.length === 0 && !pdf) {
+    if (pdf) {
+      openTabBtn.classList.remove('hidden');
+      const blobUrl = dataUrlToBlobUrl(pdf.dataUrl);
+      openTabBtn.onclick = () => window.open(`${blobUrl}#page=${state.currentPage}&view=FitH`, '_blank');
+    } else {
       openTabBtn.classList.add('hidden');
+    }
+
+    if (imgs.length === 0 && !pdf) {
       state.totalPages = 1;
       state.currentPage = 1;
       updatePageControls();
       stage.innerHTML = `
         <div class="pane-empty">
-          <div>${state.currentRole === 'student' ? '生徒用' : '先生用'}プリントが未登録です</div>
+          <div>${role === 'student' ? '生徒用' : '先生用'}プリントが未登録です</div>
           <button class="primary" id="btnQuickUpload">プリントを登録</button>
         </div>`;
       $('btnQuickUpload').onclick = () => openLessonModal(lesson);
       return;
     }
 
-    if (state.currentFormat === 'images' && imgs.length > 0) {
-      openTabBtn.classList.add('hidden');
-      state.totalPages = imgs.length;
-      state.currentPage = Math.min(Math.max(1, state.currentPage), state.totalPages);
-
-      const pagesWrap = document.createElement('div');
-      pagesWrap.className = 'print-pages';
-      imgs.forEach((src, i) => {
-        const pNum = i + 1;
-        const item = document.createElement('div');
-        item.className = 'print-page-item';
-        item.dataset.page = String(pNum);
-        item.style.width = `${state.zoom}%`;
-        item.innerHTML = `<span class="print-page-badge">p.${pNum}</span><img src="${src}" alt="p.${pNum}" loading="lazy">`;
-        pagesWrap.appendChild(item);
-      });
-      stage.innerHTML = '';
-      stage.appendChild(pagesWrap);
-      updatePageControls();
-      updateZoomLabel();
-
-      requestAnimationFrame(() => scrollToImagePage(state.currentPage, false));
-    } else if (pdf) {
-      openTabBtn.classList.remove('hidden');
-      state.totalPages = 999;
-      if (state.currentPage < 1) state.currentPage = 1;
-      const blobUrl = dataUrlToBlobUrl(pdf.dataUrl);
-      const urlWithPage = `${blobUrl}#page=${state.currentPage}&view=FitH`;
-
-      openTabBtn.onclick = () => window.open(urlWithPage, '_blank');
-
+    // Auto-expand PDF to images if images are not generated yet (fixes iPadOS Safari iframe PDF 1-page lock)
+    if (imgs.length === 0 && pdf) {
       stage.innerHTML = `
-        <div class="pdf-frame-wrap">
-          <iframe class="pdf-frame" id="pdfFrame" src="${urlWithPage}"></iframe>
+        <div class="pdf-progress-box">
+          <div style="font-weight:600;font-size:15px;" id="pdfProgText">PDFを展開中...</div>
+          <div class="pdf-progress-bar-wrap"><div class="pdf-progress-bar" id="pdfProgBar"></div></div>
         </div>`;
-      updatePageControls();
-      updateZoomLabel();
+      try {
+        const converted = await convertPdfDataUrlToImages(pdf.dataUrl, (cur, tot) => {
+          if (renderToken !== activeRenderToken) return;
+          const txt = $('pdfProgText');
+          const bar = $('pdfProgBar');
+          if (txt) txt.textContent = `PDFを展開中... (${cur} / ${tot})`;
+          if (bar) bar.style.width = `${Math.round((cur / tot) * 100)}%`;
+        });
+        if (role === 'student') lesson.studentImages = converted;
+        else lesson.teacherImages = converted;
+        await dbPut('lessons', lesson);
+        if (renderToken !== activeRenderToken) return;
+        renderImagePages(converted);
+        return;
+      } catch (err) {
+        if (renderToken !== activeRenderToken) return;
+        // Offline fallback: show iframe + open in new tab
+        state.currentFormat = 'pdf';
+        state.totalPages = 999;
+        const blobUrl = dataUrlToBlobUrl(pdf.dataUrl);
+        const urlWithPage = `${blobUrl}#page=${state.currentPage}&view=FitH`;
+        stage.innerHTML = `
+          <div class="pdf-frame-wrap">
+            <iframe class="pdf-frame" id="pdfFrame" src="${urlWithPage}"></iframe>
+          </div>`;
+        updatePageControls();
+        updateZoomLabel();
+        showToast('オフラインのためPDF展開をスキップしました');
+        return;
+      }
     }
+
+    renderImagePages(imgs);
+  }
+
+  function renderImagePages(imgs) {
+    const stage = $('printStage');
+    state.currentFormat = 'images';
+    state.totalPages = imgs.length;
+    state.currentPage = Math.min(Math.max(1, state.currentPage), state.totalPages);
+
+    const pagesWrap = document.createElement('div');
+    pagesWrap.className = 'print-pages' + (state.viewMode === 'single' ? ' single-mode' : '');
+    pagesWrap.id = 'printPagesWrap';
+
+    imgs.forEach((src, i) => {
+      const pNum = i + 1;
+      const item = document.createElement('div');
+      item.className = 'print-page-item' + (pNum === state.currentPage ? ' is-current' : '');
+      item.dataset.page = String(pNum);
+      item.style.width = `${state.zoom}%`;
+      item.innerHTML = `<span class="print-page-badge">p.${pNum} / ${imgs.length}</span><img src="${src}" alt="p.${pNum}">`;
+      pagesWrap.appendChild(item);
+    });
+
+    stage.innerHTML = '';
+    stage.appendChild(pagesWrap);
+    updatePageControls();
+    updateZoomLabel();
+
+    if (state.viewMode === 'scroll') {
+      requestAnimationFrame(() => scrollToImagePage(state.currentPage, false));
+    } else {
+      stage.scrollTop = 0;
+    }
+  }
+
+  function applySingleModePage() {
+    const items = $('printStage').querySelectorAll('.print-page-item');
+    items.forEach(item => {
+      item.classList.toggle('is-current', parseInt(item.dataset.page, 10) === state.currentPage);
+    });
+    $('printStage').scrollTop = 0;
   }
 
   function updatePageControls() {
     $('pageInput').value = state.currentPage;
     $('pageTotalLabel').textContent = state.totalPages === 999 ? '' : `/ ${state.totalPages}`;
+    $('btnPrevPage').disabled = state.currentPage <= 1;
+    $('btnNextPage').disabled = state.totalPages !== 999 && state.currentPage >= state.totalPages;
   }
 
   function updateZoomLabel() {
@@ -1600,7 +1763,11 @@ svg.ico {
     if (state.currentFormat === 'images' && imgs.length > 0) {
       state.currentPage = Math.min(p, imgs.length);
       updatePageControls();
-      scrollToImagePage(state.currentPage, true);
+      if (state.viewMode === 'single') {
+        applySingleModePage();
+      } else {
+        scrollToImagePage(state.currentPage, true);
+      }
     } else if (pdf) {
       state.currentPage = p;
       updatePageControls();
@@ -1610,7 +1777,7 @@ svg.ico {
 
   let scrollTrackTimer = null;
   $('printStage').addEventListener('scroll', () => {
-    if (state.currentFormat !== 'images') return;
+    if (state.currentFormat !== 'images' || state.viewMode !== 'scroll') return;
     clearTimeout(scrollTrackTimer);
     scrollTrackTimer = setTimeout(() => {
       const stage = $('printStage');
@@ -1633,6 +1800,43 @@ svg.ico {
       }
     }, 90);
   });
+
+  // Swipe gesture for page turn on printStage (works in both single mode and unzoomed scroll mode)
+  (function initPrintSwipe() {
+    const stage = $('printStage');
+    let startX = 0, startY = 0, startTime = 0, tracking = false;
+
+    stage.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) { tracking = false; return; }
+      if (state.currentFormat !== 'images') { tracking = false; return; }
+      if (state.zoom > 105 && state.viewMode !== 'single') { tracking = false; return; }
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      startTime = Date.now();
+      tracking = true;
+    }, { passive: true });
+
+    stage.addEventListener('touchend', (e) => {
+      if (!tracking || e.changedTouches.length !== 1) return;
+      tracking = false;
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      const dt = Date.now() - startTime;
+      // Horizontal swipe: fast enough, >= 48px, clearly horizontal
+      if (dt < 550 && Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (state.zoom > 105) {
+          // If zoomed in single mode, only swipe at horizontal scroll edges
+          if (dx < 0 && stage.scrollLeft + stage.clientWidth < stage.scrollWidth - 8) return;
+          if (dx > 0 && stage.scrollLeft > 8) return;
+        }
+        if (dx < 0 && state.currentPage < state.totalPages) {
+          goToPage(state.currentPage + 1);
+        } else if (dx > 0 && state.currentPage > 1) {
+          goToPage(state.currentPage - 1);
+        }
+      }
+    }, { passive: true });
+  })();
 
   /* ==================== Guide Parser & Renderer ==================== */
   function extractPageNumber(str) {
@@ -2202,17 +2406,38 @@ svg.ico {
     renderHome();
   };
 
+  async function handlePdfUpload(file, role) {
+    const dataUrl = await readFileAsDataURL(file);
+    const statusEl = role === 'student' ? $('studentFileStatus') : $('teacherFileStatus');
+    if (role === 'student') {
+      state.draftFiles.studentPdf = { name: file.name, dataUrl };
+      state.draftFiles.studentImages = [];
+    } else {
+      state.draftFiles.teacherPdf = { name: file.name, dataUrl };
+      state.draftFiles.teacherImages = [];
+    }
+    statusEl.textContent = `PDF展開中: ${file.name}...`;
+    try {
+      const imgs = await convertPdfDataUrlToImages(dataUrl, (cur, tot) => {
+        statusEl.textContent = `PDF展開中 (${cur} / ${tot})...`;
+      });
+      if (role === 'student') state.draftFiles.studentImages = imgs;
+      else state.draftFiles.teacherImages = imgs;
+      updateDraftFileStatus();
+      showToast(`${imgs.length}ページを展開しました`);
+    } catch (_) {
+      updateDraftFileStatus();
+      showToast('PDFを登録しました');
+    }
+  }
+
   $('inputStudentPdf').onchange = async (e) => {
     const f = e.target.files[0];
-    if (!f) return;
-    state.draftFiles.studentPdf = { name: f.name, dataUrl: await readFileAsDataURL(f) };
-    updateDraftFileStatus();
+    if (f) await handlePdfUpload(f, 'student');
   };
   $('inputTeacherPdf').onchange = async (e) => {
     const f = e.target.files[0];
-    if (!f) return;
-    state.draftFiles.teacherPdf = { name: f.name, dataUrl: await readFileAsDataURL(f) };
-    updateDraftFileStatus();
+    if (f) await handlePdfUpload(f, 'teacher');
   };
   $('inputStudentImgs').onchange = async (e) => {
     const files = Array.from(e.target.files).sort((a, b) => a.name.localeCompare(b.name, 'ja', { numeric: true }));
@@ -2271,10 +2496,22 @@ svg.ico {
     };
   });
 
-  document.querySelectorAll('#formatSeg button').forEach(btn => {
+  document.querySelectorAll('#viewModeSeg button').forEach(btn => {
     btn.onclick = () => {
-      state.currentFormat = btn.dataset.fmt;
-      renderLeftPane(true);
+      if (state.viewMode === btn.dataset.vmode) return;
+      state.viewMode = btn.dataset.vmode;
+      document.querySelectorAll('#viewModeSeg button').forEach(b => {
+        b.classList.toggle('active', b.dataset.vmode === state.viewMode);
+      });
+      const wrap = $('printPagesWrap');
+      if (wrap) {
+        wrap.classList.toggle('single-mode', state.viewMode === 'single');
+        if (state.viewMode === 'single') {
+          applySingleModePage();
+        } else {
+          requestAnimationFrame(() => scrollToImagePage(state.currentPage, false));
+        }
+      }
     };
   });
 
