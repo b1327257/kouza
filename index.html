@@ -559,6 +559,10 @@ button.toggle-pill.active {
 .g-block ul, .g-block ol { margin: 4px 0; padding-left: 1.35em; }
 .g-block li { margin: 4px 0; }
 .g-block p { margin: 4px 0; }
+.rt-red { color: #d92d20; font-weight: 700; }
+.rt-blue { color: #1d4ed8; font-weight: 700; }
+.rt-mark { background: #fef08a; color: #1d1d1f; padding: 0 4px; border-radius: 4px; font-weight: 600; }
+.rt-strike { text-decoration: line-through; opacity: 0.65; }
 .g-table-wrap { overflow-x: auto; margin: 8px 0; }
 .g-table { border-collapse: collapse; width: 100%; font-size: 0.92em; background: #fff; border-radius: 8px; overflow: hidden; }
 .g-table th, .g-table td { border: 1px solid var(--border-strong); padding: 6px 10px; text-align: left; }
@@ -624,10 +628,67 @@ button.toggle-pill.active {
   z-index: 100; display: grid; place-items: center; padding: 16px;
 }
 .modal {
-  background: var(--surface); border-radius: 20px; width: min(640px, 100%);
+  background: var(--surface); border-radius: 20px; width: min(740px, 100%);
   max-height: 90vh; display: flex; flex-direction: column; box-shadow: var(--shadow-lg);
   overflow: hidden; border: 1px solid var(--border);
 }
+
+/* Rich Text Editor & Preview in Modal */
+.rt-editor-shell {
+  border: 1px solid var(--border-strong); border-radius: 12px; background: #fff;
+  overflow: hidden; display: flex; flex-direction: column;
+  transition: border-color .15s, box-shadow .15s;
+}
+.rt-editor-shell:focus-within {
+  border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft);
+}
+.rt-toolbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px; background: var(--surface-subtle); border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.rt-toolbar-groups {
+  display: flex; align-items: center; gap: 4px; flex-wrap: wrap; flex: 1; min-width: 0;
+}
+.rt-sep {
+  width: 1px; height: 20px; background: var(--border-strong); margin: 0 3px; flex-shrink: 0;
+}
+.rt-btn {
+  min-height: 28px; padding: 2px 8px; font-size: 12px; font-weight: 600;
+  border-radius: 7px; border: 1px solid transparent; background: transparent;
+  color: var(--text); gap: 4px;
+}
+.rt-btn:hover { background: rgba(0, 0, 0, 0.06); border-color: transparent; }
+.rt-btn.is-red { color: #d92d20; }
+.rt-btn.is-blue { color: #1d4ed8; }
+.rt-btn.is-mark { background: #fef08a; color: #1d1d1f; }
+.rt-btn.is-mark:hover { background: #fde047; }
+.rt-btn.is-blk {
+  background: var(--surface); border-color: var(--border); color: var(--text-secondary);
+  font-size: 11.5px; padding: 2px 7px;
+}
+.rt-btn.is-blk:hover {
+  border-color: rgba(216, 76, 115, 0.35); color: var(--primary); background: var(--primary-soft);
+}
+.rt-editor-shell textarea {
+  border: none !important; border-radius: 0 !important; box-shadow: none !important;
+  padding: 12px 14px; min-height: 240px; max-height: 46vh; resize: vertical;
+  line-height: 1.65; font-size: 13.5px; width: 100%; background: #fff;
+}
+.rt-preview-pane {
+  padding: 14px; min-height: 240px; max-height: 46vh; overflow-y: auto;
+  background: var(--bg); display: flex; flex-direction: column; gap: 14px;
+  font-size: 14px;
+}
+.rt-preview-empty {
+  color: var(--text-tertiary); text-align: center; padding: 48px 16px; font-size: 13px;
+}
+.rt-syntax-hint {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 6px 12px; background: var(--surface-subtle); border-top: 1px solid var(--border);
+  font-size: 11.5px; color: var(--text-tertiary);
+}
+.rt-syntax-hint span { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .modal-head {
   padding: 16px 22px; border-bottom: 1px solid var(--border);
   display: flex; align-items: center; justify-content: space-between;
@@ -994,10 +1055,43 @@ button.toggle-pill.active {
 
       <div class="field">
         <div class="field-head-row">
-          <label>解説ドキュメント</label>
+          <label>解説ドキュメント（リッチテキスト対応）</label>
           <button type="button" id="btnCopyDefaultPrompt" class="ghost" style="min-height:26px;padding:2px 8px;font-size:12px;color:var(--primary);">プロンプトをコピー</button>
         </div>
-        <textarea id="lessonGuideInput" rows="11" placeholder="解説テキストを貼り付け"></textarea>
+        <div class="rt-editor-shell" id="rtEditorShell">
+          <div class="rt-toolbar" id="rtToolbar">
+            <div class="rt-toolbar-groups" id="rtFormatButtons">
+              <button type="button" class="rt-btn" data-rt-wrap="**" title="太字 (Ctrl/⌘+B)"><strong>B</strong></button>
+              <button type="button" class="rt-btn is-red" data-rt-wrap="!!" title="赤文字">赤</button>
+              <button type="button" class="rt-btn is-blue" data-rt-wrap="@@" title="青文字">青</button>
+              <button type="button" class="rt-btn is-mark" data-rt-wrap="==" title="蛍光マーカー (Ctrl/⌘+Shift+H)">マーカー</button>
+              <button type="button" class="rt-btn" data-rt-wrap="~~" title="取り消し線"><span style="text-decoration:line-through;">S</span></button>
+              <span class="rt-sep" aria-hidden="true"></span>
+              <button type="button" class="rt-btn is-blk" data-rt-insert="## 第1部：" title="セクション見出し">部</button>
+              <button type="button" class="rt-btn is-blk" data-rt-insert="### 問1 (p.1) " title="問題カード見出し">問題</button>
+              <button type="button" class="rt-btn is-blk" data-rt-insert="#### 【正解】&#10;" title="正解カード">正解</button>
+              <button type="button" class="rt-btn is-blk" data-rt-insert="#### 【解説・指導のポイント】&#10;" title="解説カード">解説</button>
+              <button type="button" class="rt-btn is-blk" data-rt-insert="#### 【まとめると】&#10;" title="まとめカード">まとめ</button>
+              <button type="button" class="rt-btn is-blk" data-rt-insert="#### 【プリント注意点】&#10;" title="注意点カード">注意</button>
+              <button type="button" class="rt-btn is-blk" data-rt-insert="⚠️ **ひっかけ注意**：" title="ひっかけ注意">ひっかけ</button>
+            </div>
+            <div class="seg" id="rtModeSeg">
+              <button type="button" data-rt-mode="edit" class="active">編集</button>
+              <button type="button" data-rt-mode="preview">プレビュー</button>
+            </div>
+          </div>
+          <textarea id="lessonGuideInput" rows="11" placeholder="解説テキストを入力または貼り付け（Googleドキュメント等のリッチテキスト貼り付けにも対応）"></textarea>
+          <div id="guidePreviewPane" class="rt-preview-pane hidden"></div>
+          <div class="rt-syntax-hint">
+            <span>
+              <strong>**太字**</strong>
+              <span class="rt-red">!!赤文字!!</span>
+              <span class="rt-blue">@@青文字@@</span>
+              <span class="rt-mark">==マーカー==</span>
+            </span>
+            <span>リッチテキスト貼付対応</span>
+          </div>
+        </div>
       </div>
     </div>
     <div class="modal-foot">
@@ -1070,7 +1164,7 @@ button.toggle-pill.active {
           <ul class="guide-step-list">
             <li>先生用プリントPDFをチャットに添付し、「プロンプト」タブの文面をコピーして解説書を生成する</li>
             <li>ホーム右上の「＋ 教材を追加」または各教科の「＋ 追加」から教材登録を開く</li>
-            <li>教科・教材タイトル・先生用プリント（PDFまたは画像一括）・解説テキストを保存する</li>
+            <li>教科・教材タイトル・先生用プリント（PDFまたは画像一括）・解説テキストを保存する（ツールバーから太字・赤文字・青文字・マーカー・カード見出しの装飾やプレビュー確認が可能）</li>
           </ul>
         </div>
 
@@ -1101,6 +1195,19 @@ button.toggle-pill.active {
     </div>
     <div class="modal-foot">
       <button data-close-modal="helpModalBackdrop" class="primary">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<div id="confirmModalBackdrop" class="modal-backdrop hidden" style="z-index:150;">
+  <div class="modal" style="width:min(380px, 100%);">
+    <div class="modal-head">
+      <h2 id="confirmModalTitle">確認</h2>
+    </div>
+    <div class="modal-body" style="padding:18px 22px;font-size:14px;line-height:1.6;" id="confirmModalMessage"></div>
+    <div class="modal-foot">
+      <button type="button" id="btnConfirmCancel">キャンセル</button>
+      <button type="button" id="btnConfirmOk" class="primary">実行する</button>
     </div>
   </div>
 </div>
@@ -1249,6 +1356,26 @@ button.toggle-pill.active {
     t._timer = setTimeout(() => t.classList.remove('show'), 2000);
   }
 
+  function showConfirm(message, { okLabel = '実行する', danger = false } = {}) {
+    return new Promise((resolve) => {
+      const backdrop = $('confirmModalBackdrop');
+      const okBtn = $('btnConfirmOk');
+      const cancelBtn = $('btnConfirmCancel');
+      $('confirmModalMessage').textContent = message;
+      okBtn.textContent = okLabel;
+      okBtn.className = danger ? 'danger' : 'primary';
+      const cleanup = (val) => {
+        backdrop.classList.add('hidden');
+        okBtn.onclick = null;
+        cancelBtn.onclick = null;
+        resolve(val);
+      };
+      okBtn.onclick = () => cleanup(true);
+      cancelBtn.onclick = () => cleanup(false);
+      backdrop.classList.remove('hidden');
+    });
+  }
+
   function escapeHtml(str) {
     return String(str || '')
       .replace(/&/g, '&amp;')
@@ -1259,8 +1386,12 @@ button.toggle-pill.active {
 
   function formatInline(text) {
     let s = escapeHtml(text);
-    s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
     s = s.replace(/`([^`]+)`/g, '<code style="background:rgba(0,0,0,.06);padding:1px 6px;border-radius:5px;font-size:.92em;">$1</code>');
+    s = s.replace(/==(.+?)==/g, '<mark class="rt-mark">$1</mark>');
+    s = s.replace(/!!(.+?)!!/g, '<span class="rt-red">$1</span>');
+    s = s.replace(/@@(.+?)@@/g, '<span class="rt-blue">$1</span>');
+    s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/~~(.+?)~~/g, '<del class="rt-strike">$1</del>');
     return s;
   }
 
@@ -1625,6 +1756,7 @@ button.toggle-pill.active {
     $('lessonSubjectSelect').value = subj;
     $('lessonTitleInput').value = lesson ? (lesson.title || '') : '';
     $('lessonGuideInput').value = lesson ? (lesson.guideText || '') : '';
+    setRtEditorMode('edit');
 
     state.draftFiles = {
       printPdf: lesson ? getLessonPdf(lesson) : null,
@@ -1642,7 +1774,7 @@ button.toggle-pill.active {
     if (lesson) {
       delBtn.classList.remove('hidden');
       delBtn.onclick = async () => {
-        if (!confirm('この教材を削除しますか？')) return;
+        if (!(await showConfirm('この教材を削除しますか？', { okLabel: '削除', danger: true }))) return;
         await dbDelete('lessons', lesson.id);
         $('lessonModalBackdrop').classList.add('hidden');
         if (state.currentLessonId === lesson.id) closeClassView();
@@ -2133,29 +2265,7 @@ button.toggle-pill.active {
     return html;
   }
 
-  function renderGuidePane() {
-    const lesson = getCurrentLesson();
-    const container = $('guideContent');
-    const jumpBar = $('jumpBar');
-    const prevScroll = $('guideScroll').scrollTop;
-    container.innerHTML = '';
-    jumpBar.innerHTML = '';
-
-    const text = (lesson && lesson.guideText || '').trim();
-    if (!text) {
-      jumpBar.classList.add('hidden');
-      container.innerHTML = `
-        <div class="pane-empty" style="margin-top:48px;">
-          <div>解説ドキュメントが未登録です</div>
-          <button class="primary" id="btnQuickEditGuide">解説を登録</button>
-        </div>`;
-      $('btnQuickEditGuide').onclick = () => openLessonModal(lesson);
-      return;
-    }
-
-    const overrides = (lesson && lesson.pageOverrides) || {};
-    const offset = (lesson && lesson.pageOffset) || 0;
-
+  function parseGuideDocument(text, overrides = {}, offset = 0) {
     const lines = text.replace(/\r\n/g, '\n').split('\n');
     const jumpItems = [];
     let currentCard = null;
@@ -2268,6 +2378,221 @@ button.toggle-pill.active {
 
     finishCard();
     finishQA();
+    return { nodeList, jumpItems };
+  }
+
+  /* ==================== Rich Text Editor Helpers ==================== */
+  function setRtEditorMode(mode) {
+    const isPreview = mode === 'preview';
+    document.querySelectorAll('#rtModeSeg button').forEach(b => {
+      b.classList.toggle('active', b.dataset.rtMode === mode);
+    });
+    $('rtFormatButtons').classList.toggle('hidden', isPreview);
+    $('lessonGuideInput').classList.toggle('hidden', isPreview);
+    $('guidePreviewPane').classList.toggle('hidden', !isPreview);
+    if (isPreview) renderGuidePreview();
+  }
+
+  function renderGuidePreview() {
+    const pane = $('guidePreviewPane');
+    const text = ($('lessonGuideInput').value || '').trim();
+    pane.innerHTML = '';
+    if (!text) {
+      pane.innerHTML = '<div class="rt-preview-empty">解説テキストを入力すると、ここに授業画面と同じ見た目でプレビューが表示されます</div>';
+      return;
+    }
+    const { nodeList } = parseGuideDocument(text);
+    nodeList.forEach(node => {
+      if (node.type === 'docTitle') {
+        const h = document.createElement('div');
+        h.className = 'g-doc-title';
+        h.textContent = node.text;
+        pane.appendChild(h);
+      } else if (node.type === 'section') {
+        const h = document.createElement('div');
+        h.className = 'g-section-title';
+        h.textContent = node.text;
+        pane.appendChild(h);
+      } else if (node.type === 'question') {
+        const q = node.data;
+        const card = document.createElement('article');
+        card.className = 'g-q-card';
+        const blocksHtml = q.blocks.map(b => `
+          <div class="g-block ${b.cls}">
+            ${b.title ? `<div class="g-block-title">${escapeHtml(b.title)}</div>` : ''}
+            ${renderLinesToHtml(b.lines)}
+          </div>
+        `).join('');
+        card.innerHTML = `
+          <div class="g-q-head">
+            <div class="g-q-title">${escapeHtml(q.title)}</div>
+            ${q.effectivePage ? `<span class="page-jump-btn">p.${q.effectivePage}</span>` : ''}
+          </div>
+          <div class="g-q-body">${blocksHtml}</div>
+        `;
+        pane.appendChild(card);
+      } else if (node.type === 'qa') {
+        const qaCard = document.createElement('div');
+        qaCard.className = 'qa-card';
+        qaCard.innerHTML = node.items.map(it => `
+          <div class="qa-item">
+            <div class="qa-q">${formatInline(it.q)}</div>
+            ${it.a ? `<div class="qa-a">${formatInline(it.a)}</div>` : ''}
+          </div>
+        `).join('');
+        pane.appendChild(qaCard);
+      }
+    });
+  }
+
+  function wrapGuideSelection(marker) {
+    const ta = $('lessonGuideInput');
+    ta.focus();
+    const start = ta.selectionStart;
+    const end = ta.selectionEnd;
+    const val = ta.value;
+    const selected = val.slice(start, end);
+    const placeholder = marker === '**' ? '太字' : (marker === '!!' ? '赤文字' : (marker === '@@' ? '青文字' : (marker === '==' ? 'マーカー' : '取り消し')));
+
+    if (selected.startsWith(marker) && selected.endsWith(marker) && selected.length >= marker.length * 2) {
+      const unwrapped = selected.slice(marker.length, -marker.length);
+      ta.value = val.slice(0, start) + unwrapped + val.slice(end);
+      ta.setSelectionRange(start, start + unwrapped.length);
+      return;
+    }
+
+    const inner = selected || placeholder;
+    const replacement = marker + inner + marker;
+    ta.value = val.slice(0, start) + replacement + val.slice(end);
+    ta.setSelectionRange(start + marker.length, start + marker.length + inner.length);
+  }
+
+  function insertGuideSnippet(snippet) {
+    const ta = $('lessonGuideInput');
+    ta.focus();
+    const start = ta.selectionStart;
+    const end = ta.selectionEnd;
+    const val = ta.value;
+    const needLeadingNl = start > 0 && val[start - 1] !== '\n' && /^#|⚠️/.test(snippet);
+    const prefix = needLeadingNl ? '\n\n' : '';
+    const text = prefix + snippet;
+    ta.value = val.slice(0, start) + text + val.slice(end);
+    const pos = start + text.length;
+    ta.setSelectionRange(pos, pos);
+  }
+
+  function parseCssRgb(colorStr) {
+    if (!colorStr) return null;
+    const s = colorStr.trim().toLowerCase();
+    const rgb = s.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+    if (rgb) return { r: +rgb[1], g: +rgb[2], b: +rgb[3] };
+    const hex = s.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/);
+    if (hex) {
+      let h = hex[1];
+      if (h.length === 3) h = h.split('').map(c => c + c).join('');
+      return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16) };
+    }
+    if (s === 'red' || s === 'crimson' || s === 'firebrick') return { r: 220, g: 30, b: 30 };
+    if (s === 'blue' || s === 'royalblue' || s === 'navy') return { r: 30, g: 80, b: 220 };
+    if (s === 'yellow' || s === 'gold') return { r: 255, g: 240, b: 100 };
+    return null;
+  }
+
+  function convertHtmlToRichMarkup(htmlStr) {
+    const doc = new DOMParser().parseFromString(htmlStr, 'text/html');
+    let hasFormatting = false;
+
+    function walk(node) {
+      if (node.nodeType === 3) return node.nodeValue.replace(/\u00a0/g, ' ');
+      if (node.nodeType !== 1) return '';
+      const tag = node.tagName.toLowerCase();
+      if (tag === 'style' || tag === 'script' || tag === 'meta' || tag === 'title') return '';
+      if (tag === 'br') return '\n';
+
+      if (tag === 'table') {
+        hasFormatting = true;
+        const rows = Array.from(node.querySelectorAll('tr')).map(tr =>
+          Array.from(tr.children).map(td => walk(td).replace(/\s+/g, ' ').trim())
+        ).filter(r => r.length > 0);
+        if (!rows.length) return '';
+        const out = ['| ' + rows[0].join(' | ') + ' |', '| ' + rows[0].map(() => '---').join(' | ') + ' |'];
+        rows.slice(1).forEach(r => out.push('| ' + r.join(' | ') + ' |'));
+        return '\n' + out.join('\n') + '\n\n';
+      }
+
+      let inner = Array.from(node.childNodes).map(walk).join('');
+
+      if (/^h[1-4]$/.test(tag)) {
+        hasFormatting = true;
+        const level = parseInt(tag[1], 10);
+        const clean = inner.replace(/\n+/g, ' ').trim();
+        return clean ? `${'#'.repeat(level)} ${clean}\n\n` : '';
+      }
+      if (tag === 'li') {
+        hasFormatting = true;
+        const clean = inner.trim();
+        return clean ? `- ${clean}\n` : '';
+      }
+      if (tag === 'ul' || tag === 'ol') {
+        return '\n' + inner + '\n';
+      }
+
+      const style = node.getAttribute('style') || '';
+      const colorM = style.match(/(?:^|;)\s*color\s*:\s*([^;]+)/i);
+      const bgM = style.match(/(?:^|;)\s*background(?:-color)?\s*:\s*([^;]+)/i);
+      const fwM = style.match(/(?:^|;)\s*font-weight\s*:\s*([^;]+)/i);
+      const tdM = style.match(/(?:^|;)\s*text-decoration[^:]*:\s*([^;]+)/i);
+
+      const isBold = tag === 'strong' || tag === 'b' || (fwM && (/bold/i.test(fwM[1]) || parseInt(fwM[1], 10) >= 600));
+      const isStrike = tag === 'del' || tag === 's' || (tdM && /line-through/i.test(tdM[1]));
+      const isMarkTag = tag === 'mark';
+      const fg = parseCssRgb(colorM ? colorM[1] : node.getAttribute('color'));
+      const bg = parseCssRgb(bgM ? bgM[1] : null);
+      const isRed = fg && fg.r >= 165 && fg.g <= 115 && fg.b <= 115;
+      const isBlue = fg && fg.b >= 150 && fg.r <= 110;
+      const isYellowBg = isMarkTag || (bg && bg.r >= 200 && bg.g >= 180 && bg.b <= 170);
+
+      if (inner.trim()) {
+        if (isYellowBg) { hasFormatting = true; inner = `==${inner.trim()}==`; }
+        if (isRed) { hasFormatting = true; inner = `!!${inner.trim()}!!`; }
+        else if (isBlue) { hasFormatting = true; inner = `@@${inner.trim()}@@`; }
+        else if (isBold) { hasFormatting = true; inner = `**${inner.trim()}**`; }
+        if (isStrike) { hasFormatting = true; inner = `~~${inner.trim()}~~`; }
+      }
+
+      if (tag === 'p' || tag === 'div' || tag === 'section' || tag === 'article') {
+        return inner.trim() ? inner.trim() + '\n\n' : '';
+      }
+      return inner;
+    }
+
+    const result = walk(doc.body).replace(/\n{3,}/g, '\n\n').trim();
+    return { text: result, hasFormatting };
+  }
+
+  function renderGuidePane() {
+    const lesson = getCurrentLesson();
+    const container = $('guideContent');
+    const jumpBar = $('jumpBar');
+    const prevScroll = $('guideScroll').scrollTop;
+    container.innerHTML = '';
+    jumpBar.innerHTML = '';
+
+    const text = (lesson && lesson.guideText || '').trim();
+    if (!text) {
+      jumpBar.classList.add('hidden');
+      container.innerHTML = `
+        <div class="pane-empty" style="margin-top:48px;">
+          <div>解説ドキュメントが未登録です</div>
+          <button class="primary" id="btnQuickEditGuide">解説を登録</button>
+        </div>`;
+      $('btnQuickEditGuide').onclick = () => openLessonModal(lesson);
+      return;
+    }
+
+    const overrides = (lesson && lesson.pageOverrides) || {};
+    const offset = (lesson && lesson.pageOffset) || 0;
+    const { nodeList, jumpItems } = parseGuideDocument(text, overrides, offset);
 
     if (jumpItems.length > 0) {
       jumpBar.classList.remove('hidden');
@@ -2605,17 +2930,17 @@ button.toggle-pill.active {
       const text = await file.text();
       const data = JSON.parse(text);
       if (!Array.isArray(data.lessons)) {
-        alert('バックアップファイルの形式が正しくありません。');
+        showToast('バックアップファイルの形式が正しくありません');
         return;
       }
-      if (!confirm(`現在のデータを上書きして復元しますか？（教材 ${data.lessons.length}件）`)) {
+      if (!(await showConfirm(`現在のデータを上書きして復元しますか？（教材 ${data.lessons.length}件）`, { okLabel: '復元する' }))) {
         return;
       }
       await dbClearAndImportLessons(data.lessons);
       await loadAllData();
       showToast('復元しました');
     } catch (_) {
-      alert('読み込みに失敗しました。');
+      showToast('読み込みに失敗しました');
     }
   }
 
@@ -2857,13 +3182,60 @@ button.toggle-pill.active {
     if (pre) copyTextToClipboard(pre.textContent.trim());
   };
 
+  document.querySelectorAll('#rtModeSeg button').forEach(btn => {
+    btn.onclick = () => setRtEditorMode(btn.dataset.rtMode);
+  });
+
+  document.querySelectorAll('[data-rt-wrap]').forEach(btn => {
+    btn.onclick = () => wrapGuideSelection(btn.dataset.rtWrap);
+  });
+
+  document.querySelectorAll('[data-rt-insert]').forEach(btn => {
+    btn.onclick = () => insertGuideSnippet(btn.dataset.rtInsert);
+  });
+
+  $('lessonGuideInput').addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && !e.altKey) {
+      const k = e.key.toLowerCase();
+      if (k === 'b' && !e.shiftKey) {
+        e.preventDefault();
+        wrapGuideSelection('**');
+      } else if (k === 'h' && e.shiftKey) {
+        e.preventDefault();
+        wrapGuideSelection('==');
+      }
+    }
+  });
+
+  $('lessonGuideInput').addEventListener('paste', (e) => {
+    const cd = e.clipboardData;
+    if (!cd) return;
+    const htmlData = cd.getData('text/html');
+    const plainData = cd.getData('text/plain') || '';
+    if (!htmlData) return;
+    if (/^#{1,4}\s/m.test(plainData) || /\*\*[^*]+\*\*|!![^!]+!!|@@[^@]+@@|==[^=]+==/.test(plainData)) {
+      return;
+    }
+    const { text, hasFormatting } = convertHtmlToRichMarkup(htmlData);
+    if (hasFormatting && text) {
+      e.preventDefault();
+      const ta = $('lessonGuideInput');
+      const start = ta.selectionStart;
+      const end = ta.selectionEnd;
+      ta.value = ta.value.slice(0, start) + text + ta.value.slice(end);
+      const pos = start + text.length;
+      ta.setSelectionRange(pos, pos);
+      showToast('リッチテキスト形式で貼り付けました');
+    }
+  });
+
   document.addEventListener('click', (e) => {
     if (!e.target.closest('#timerWrap')) $('timerPop').classList.add('hidden');
     if (!e.target.closest('#pagePop') && !e.target.closest('[data-edit-page]')) closePagePop();
   });
 
   /* ==================== Init ==================== */
-  openDB().then(loadAllData).catch(() => alert('データベースの初期化に失敗しました。'));
+  openDB().then(loadAllData).catch(() => showToast('データベースの初期化に失敗しました'));
   updateTimerDisplay();
 })();
 </script>
