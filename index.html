@@ -800,6 +800,25 @@ button.toggle-pill.active {
 .import-badge.update { background: var(--exp-bg); color: var(--exp-text); }
 .import-badge.textonly { background: var(--ans-bg); color: var(--ans-text); }
 
+/* Loading Overlay */
+.busy-overlay {
+  position: fixed; inset: 0; background: rgba(0, 0, 0, 0.34);
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  z-index: 250; display: grid; place-items: center; padding: 20px;
+}
+.busy-box {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 20px 26px; box-shadow: var(--shadow-lg); text-align: center;
+  min-width: min(280px, 90vw); display: flex; flex-direction: column; align-items: center; gap: 12px;
+}
+.busy-spinner {
+  width: 26px; height: 26px; border-radius: 999px;
+  border: 3px solid var(--track); border-top-color: var(--primary);
+  animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.busy-text { font-size: 14px; font-weight: 600; color: var(--text); }
+
 /* Toast */
 .toast {
   position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(8px);
@@ -1324,6 +1343,13 @@ button.toggle-pill.active {
   </div>
 </div>
 
+<div id="busyOverlay" class="busy-overlay hidden">
+  <div class="busy-box">
+    <div class="busy-spinner"></div>
+    <div class="busy-text" id="busyText">処理中...</div>
+  </div>
+</div>
+
 <div id="toast" class="toast"></div>
 
 <script>
@@ -1340,29 +1366,44 @@ button.toggle-pill.active {
 
   const SUBJECT_ORDER = ['理科', '社会', 'その他'];
 
-  /* ==================== IndexedDB ==================== */
+  /* ==================== IndexedDB (with In-Memory Fallback) ==================== */
   const DB_NAME = 'LectureDeskDB';
   const DB_VERSION = 1;
   let db = null;
+  let useMemoryStore = false;
+  const memStore = { lessons: new Map(), sessions: new Map() };
 
   function openDB() {
-    return new Promise((resolve, reject) => {
-      const req = indexedDB.open(DB_NAME, DB_VERSION);
-      req.onupgradeneeded = (e) => {
-        const d = e.target.result;
-        if (!d.objectStoreNames.contains('sessions')) {
-          d.createObjectStore('sessions', { keyPath: 'id' });
+    return new Promise((resolve) => {
+      try {
+        if (typeof indexedDB === 'undefined') {
+          useMemoryStore = true;
+          resolve(null);
+          return;
         }
-        if (!d.objectStoreNames.contains('lessons')) {
-          d.createObjectStore('lessons', { keyPath: 'id' });
-        }
-      };
-      req.onsuccess = () => { db = req.result; resolve(db); };
-      req.onerror = () => reject(req.error);
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains('sessions')) {
+            d.createObjectStore('sessions', { keyPath: 'id' });
+          }
+          if (!d.objectStoreNames.contains('lessons')) {
+            d.createObjectStore('lessons', { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => { db = req.result; resolve(db); };
+        req.onerror = () => { useMemoryStore = true; resolve(null); };
+      } catch (_) {
+        useMemoryStore = true;
+        resolve(null);
+      }
     });
   }
 
   function dbGetAll(store) {
+    if (useMemoryStore || !db) {
+      return Promise.resolve(Array.from((memStore[store] || new Map()).values()));
+    }
     return new Promise((resolve, reject) => {
       const tx = db.transaction(store, 'readonly');
       const req = tx.objectStore(store).getAll();
@@ -1372,15 +1413,25 @@ button.toggle-pill.active {
   }
 
   function dbPut(store, item) {
+    if (useMemoryStore || !db) {
+      if (!memStore[store]) memStore[store] = new Map();
+      memStore[store].set(item.id, item);
+      return Promise.resolve();
+    }
     return new Promise((resolve, reject) => {
       const tx = db.transaction(store, 'readwrite');
       tx.objectStore(store).put(item);
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error || new Error('保存が中断されました'));
     });
   }
 
   function dbDelete(store, id) {
+    if (useMemoryStore || !db) {
+      if (memStore[store]) memStore[store].delete(id);
+      return Promise.resolve();
+    }
     return new Promise((resolve, reject) => {
       const tx = db.transaction(store, 'readwrite');
       tx.objectStore(store).delete(id);
@@ -1389,25 +1440,32 @@ button.toggle-pill.active {
     });
   }
 
-  function dbClearAndImportLessons(lessons) {
+  function dbClearStore(store) {
+    if (useMemoryStore || !db) {
+      if (memStore[store]) memStore[store].clear();
+      return Promise.resolve();
+    }
     return new Promise((resolve, reject) => {
-      const tx = db.transaction(['lessons'], 'readwrite');
-      const lStore = tx.objectStore('lessons');
-      lStore.clear();
-      lessons.forEach(l => lStore.put(l));
+      const tx = db.transaction(store, 'readwrite');
+      tx.objectStore(store).clear();
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
     });
   }
 
-  function dbPutManyLessons(lessons) {
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(['lessons'], 'readwrite');
-      const lStore = tx.objectStore('lessons');
-      lessons.forEach(l => lStore.put(l));
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    });
+  async function dbClearAndImportLessons(lessons, onProgress) {
+    await dbClearStore('lessons');
+    for (let i = 0; i < lessons.length; i++) {
+      if (onProgress) onProgress(i + 1, lessons.length);
+      await dbPut('lessons', lessons[i]);
+    }
+  }
+
+  async function dbPutManyLessons(lessons, onProgress) {
+    for (let i = 0; i < lessons.length; i++) {
+      if (onProgress) onProgress(i + 1, lessons.length);
+      await dbPut('lessons', lessons[i]);
+    }
   }
 
   /* ==================== Data Compatibility Helpers ==================== */
@@ -1476,6 +1534,20 @@ button.toggle-pill.active {
     t.classList.add('show');
     clearTimeout(t._timer);
     t._timer = setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  function setBusy(text) {
+    const ov = $('busyOverlay');
+    if (text) {
+      $('busyText').textContent = text;
+      ov.classList.remove('hidden');
+    } else {
+      ov.classList.add('hidden');
+    }
+  }
+
+  function yieldUi() {
+    return new Promise(r => setTimeout(r, 30));
   }
 
   function showConfirm(message, { okLabel = '実行する', danger = false } = {}) {
@@ -3115,8 +3187,12 @@ button.toggle-pill.active {
   }
 
   async function importBackup(file) {
+    setBusy(`ファイルを読み込み中... (${formatBytes(file.size)})`);
+    await yieldUi();
     try {
       const text = await file.text();
+      setBusy('JSONを解析中...');
+      await yieldUi();
       const data = JSON.parse(text);
       let incoming = null;
       if (Array.isArray(data)) {
@@ -3127,6 +3203,7 @@ button.toggle-pill.active {
         incoming = [data];
       }
       if (!incoming || !incoming.length) {
+        setBusy(null);
         showToast('読み込める教材データが見つかりませんでした');
         return;
       }
@@ -3159,9 +3236,11 @@ button.toggle-pill.active {
         overwriteDesc.textContent = '現在の全教材を消去し、このファイルの内容だけで復元します。';
       }
 
+      setBusy(null);
       $('importModalBackdrop').classList.remove('hidden');
-    } catch (_) {
-      showToast('読み込みに失敗しました（JSON形式を確認してください）');
+    } catch (err) {
+      setBusy(null);
+      showToast(`読み込みに失敗しました：${(err && err.message) ? err.message.slice(0, 40) : 'JSON形式エラー'}`);
     }
   }
 
@@ -3230,11 +3309,21 @@ button.toggle-pill.active {
       }
     });
 
-    await dbPutManyLessons(toPut);
     $('importModalBackdrop').classList.add('hidden');
-    pendingImportPayload = null;
-    await loadAllData();
-    showToast(`追加 ${newCount}件・更新 ${updateCount}件を反映しました`);
+    setBusy(`教材を保存中... (0 / ${toPut.length})`);
+    await yieldUi();
+    try {
+      await dbPutManyLessons(toPut, (cur, tot) => {
+        $('busyText').textContent = `教材を保存中... (${cur} / ${tot})`;
+      });
+      pendingImportPayload = null;
+      await loadAllData();
+      setBusy(null);
+      showToast(`追加 ${newCount}件・更新 ${updateCount}件を反映しました`);
+    } catch (err) {
+      setBusy(null);
+      showToast(`保存に失敗しました：${(err && err.message) ? err.message.slice(0, 45) : '容量不足の可能性があります'}`);
+    }
   }
 
   async function executeImportOverwrite() {
@@ -3245,10 +3334,20 @@ button.toggle-pill.active {
       pendingImportPayload = null;
       return;
     }
-    await dbClearAndImportLessons(incoming);
-    pendingImportPayload = null;
-    await loadAllData();
-    showToast(`全上書きで復元しました（${incoming.length}件）`);
+    setBusy(`教材を復元中... (0 / ${incoming.length})`);
+    await yieldUi();
+    try {
+      await dbClearAndImportLessons(incoming, (cur, tot) => {
+        $('busyText').textContent = `教材を復元中... (${cur} / ${tot})`;
+      });
+      pendingImportPayload = null;
+      await loadAllData();
+      setBusy(null);
+      showToast(`全上書きで復元しました（${incoming.length}件）`);
+    } catch (err) {
+      setBusy(null);
+      showToast(`復元に失敗しました：${(err && err.message) ? err.message.slice(0, 45) : '容量不足の可能性があります'}`);
+    }
   }
 
   async function copyTextToClipboard(text) {
@@ -3277,10 +3376,16 @@ button.toggle-pill.active {
   $('btnDoExportFull').onclick = exportFullBackup;
   $('btnDoImportMerge').onclick = executeImportMerge;
   $('btnDoImportOverwrite').onclick = executeImportOverwrite;
-  $('inputRestore').onchange = (e) => {
-    const f = e.target.files[0];
-    if (f) importBackup(f);
-    e.target.value = '';
+  $('inputRestore').onchange = async (e) => {
+    const input = e.target;
+    const f = input.files && input.files[0];
+    if (f) {
+      try {
+        await importBackup(f);
+      } finally {
+        input.value = '';
+      }
+    }
   };
 
   document.querySelectorAll('[data-close-modal]').forEach(btn => {
