@@ -1310,6 +1310,10 @@ button.toggle-pill.active {
       <div class="import-summary-box">
         <div id="importSummaryText" style="font-weight:600;"></div>
         <div class="import-summary-meta" id="importSummaryBadges"></div>
+        <label class="io-check-row" id="importStripPdfRow" style="margin-top:8px;">
+          <input type="checkbox" id="chkImportStripRedundantPdf" checked>
+          <span>展開済み画像がある教材は元のPDFデータを省いて省容量で保存（容量エラー防止）</span>
+        </label>
       </div>
 
       <div class="io-option-card">
@@ -3244,6 +3248,45 @@ button.toggle-pill.active {
     }
   }
 
+  function normalizeImportedLesson(raw, fallbackOrder = 0, stripRedundantPdf = false) {
+    const imgs = Array.isArray(raw.printImages) ? raw.printImages
+      : (Array.isArray(raw.teacherImages) ? raw.teacherImages : []);
+    const sImgs = Array.isArray(raw.studentImages) ? raw.studentImages : [];
+    let pPdf = raw.printPdf || raw.teacherPdf || null;
+    let sPdf = raw.studentPdf || null;
+    if (stripRedundantPdf) {
+      if (imgs.length > 0) pPdf = null;
+      if (sImgs.length > 0) sPdf = null;
+    }
+    return {
+      ...raw,
+      id: String(raw.id || uid()),
+      subject: raw.subject || 'その他',
+      title: raw.title || '無題の教材',
+      guideText: raw.guideText || '',
+      printPdf: pPdf,
+      printImages: imgs,
+      studentPdf: sPdf,
+      studentImages: sImgs,
+      coverThumb: raw.coverThumb || (imgs.length ? imgs[0] : null),
+      pageOffset: raw.pageOffset || 0,
+      pageOverrides: raw.pageOverrides || {},
+      notes: Array.isArray(raw.notes) ? raw.notes : [],
+      order: raw.order !== undefined ? raw.order : fallbackOrder,
+      updatedAt: raw.updatedAt || Date.now()
+    };
+  }
+
+  function formatStorageError(err) {
+    if (!err) return '不明なエラー（容量不足の可能性があります）';
+    const name = err.name || '';
+    const msg = err.message || String(err);
+    if (name === 'QuotaExceededError' || /quota/i.test(msg)) {
+      return `ブラウザの保存容量上限を超えました（${name}）。「元のPDFデータを省いて省容量で保存」にチェックを入れて再度お試しください。`;
+    }
+    return `${name ? name + ': ' : ''}${msg}`;
+  }
+
   async function executeImportMerge() {
     if (!pendingImportPayload) return;
     const { lessons: incoming, newCount, updateCount } = pendingImportPayload;
@@ -3254,8 +3297,9 @@ button.toggle-pill.active {
       subjMaxOrder[s] = Math.max(subjMaxOrder[s] ?? -1, l.order ?? 0);
     });
 
+    const stripPdf = $('chkImportStripRedundantPdf').checked;
     const toPut = incoming.map(raw => {
-      const id = raw.id || uid();
+      const id = String(raw.id || uid());
       const prev = existingMap.get(id);
       const subject = raw.subject || (prev && prev.subject) || 'その他';
 
@@ -3266,9 +3310,13 @@ button.toggle-pill.active {
         const hasNewStudentImgs = Array.isArray(raw.studentImages) && raw.studentImages.length > 0;
 
         const mergedPrintImages = hasNewPrintImgs ? raw.printImages : getLessonImages(prev);
-        const mergedPrintPdf = hasNewPrintPdf ? raw.printPdf : (hasNewPrintImgs ? prev.printPdf : getLessonPdf(prev));
+        let mergedPrintPdf = hasNewPrintPdf ? raw.printPdf : (hasNewPrintImgs ? prev.printPdf : getLessonPdf(prev));
         const mergedStudentImages = hasNewStudentImgs ? raw.studentImages : (prev.studentImages || []);
-        const mergedStudentPdf = hasNewStudentPdf ? raw.studentPdf : (prev.studentPdf || null);
+        let mergedStudentPdf = hasNewStudentPdf ? raw.studentPdf : (prev.studentPdf || null);
+        if (stripPdf) {
+          if (mergedPrintImages.length > 0) mergedPrintPdf = null;
+          if (mergedStudentImages.length > 0) mergedStudentPdf = null;
+        }
 
         return {
           ...prev,
@@ -3289,23 +3337,7 @@ button.toggle-pill.active {
         };
       } else {
         subjMaxOrder[subject] = (subjMaxOrder[subject] ?? -1) + 1;
-        const imgs = Array.isArray(raw.printImages) ? raw.printImages : [];
-        return {
-          id,
-          subject,
-          title: raw.title || '無題の教材',
-          guideText: raw.guideText || '',
-          printPdf: raw.printPdf || null,
-          printImages: imgs,
-          studentPdf: raw.studentPdf || null,
-          studentImages: Array.isArray(raw.studentImages) ? raw.studentImages : [],
-          coverThumb: raw.coverThumb || (imgs.length ? imgs[0] : null),
-          pageOffset: raw.pageOffset || 0,
-          pageOverrides: raw.pageOverrides || {},
-          notes: Array.isArray(raw.notes) ? raw.notes : [],
-          order: subjMaxOrder[subject],
-          updatedAt: Date.now()
-        };
+        return normalizeImportedLesson(raw, subjMaxOrder[subject], stripPdf);
       }
     });
 
@@ -3322,31 +3354,35 @@ button.toggle-pill.active {
       showToast(`追加 ${newCount}件・更新 ${updateCount}件を反映しました`);
     } catch (err) {
       setBusy(null);
-      showToast(`保存に失敗しました：${(err && err.message) ? err.message.slice(0, 45) : '容量不足の可能性があります'}`);
+      const detail = formatStorageError(err);
+      await showConfirm(`保存中にエラーが発生しました。\n${detail}`, { okLabel: '閉じる' });
     }
   }
 
   async function executeImportOverwrite() {
     if (!pendingImportPayload || pendingImportPayload.textOnly) return;
     const { lessons: incoming } = pendingImportPayload;
+    const stripPdf = $('chkImportStripRedundantPdf').checked;
     $('importModalBackdrop').classList.add('hidden');
     if (!(await showConfirm(`現在の教材（${state.lessons.length}件）をすべて消去して、${incoming.length}件で上書き復元しますか？`, { okLabel: '上書き復元', danger: true }))) {
       pendingImportPayload = null;
       return;
     }
-    setBusy(`教材を復元中... (0 / ${incoming.length})`);
+    const normalized = incoming.map((raw, idx) => normalizeImportedLesson(raw, idx, stripPdf));
+    setBusy(`教材を復元中... (0 / ${normalized.length})`);
     await yieldUi();
     try {
-      await dbClearAndImportLessons(incoming, (cur, tot) => {
+      await dbClearAndImportLessons(normalized, (cur, tot) => {
         $('busyText').textContent = `教材を復元中... (${cur} / ${tot})`;
       });
       pendingImportPayload = null;
       await loadAllData();
       setBusy(null);
-      showToast(`全上書きで復元しました（${incoming.length}件）`);
+      showToast(`全上書きで復元しました（${normalized.length}件）`);
     } catch (err) {
       setBusy(null);
-      showToast(`復元に失敗しました：${(err && err.message) ? err.message.slice(0, 45) : '容量不足の可能性があります'}`);
+      const detail = formatStorageError(err);
+      await showConfirm(`復元中にエラーが発生しました。\n${detail}`, { okLabel: '閉じる' });
     }
   }
 
