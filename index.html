@@ -760,6 +760,46 @@ button.toggle-pill.active {
 }
 .guide-step-list li { margin: 3px 0; }
 
+/* Export / Import Option Cards */
+.io-option-card {
+  border: 1px solid var(--border-strong); border-radius: 14px; padding: 14px 16px;
+  background: var(--surface-subtle); display: flex; flex-direction: column; gap: 8px;
+}
+.io-option-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+.io-option-title {
+  font-size: 14.5px; font-weight: 700; color: var(--text); letter-spacing: -0.01em;
+}
+.io-size-pill {
+  font-size: 11.5px; font-weight: 600; padding: 2px 9px; border-radius: 999px;
+  background: var(--track); color: var(--text-secondary); font-variant-numeric: tabular-nums;
+}
+.io-size-pill.light {
+  background: var(--ans-bg); color: var(--ans-text);
+}
+.io-option-desc {
+  font-size: 13px; line-height: 1.55; color: var(--text-secondary); margin: 0;
+}
+.io-check-row {
+  display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-secondary);
+  cursor: pointer; user-select: none; margin-top: 2px;
+}
+.io-check-row input { width: 15px; height: 15px; accent-color: var(--primary); cursor: pointer; }
+.import-summary-box {
+  border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
+  background: var(--surface-subtle); font-size: 13.5px; line-height: 1.65; color: var(--text);
+}
+.import-summary-meta {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px;
+}
+.import-badge {
+  font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px;
+  background: var(--primary-soft); color: var(--primary);
+}
+.import-badge.update { background: var(--exp-bg); color: var(--exp-text); }
+.import-badge.textonly { background: var(--ans-bg); color: var(--ans-text); }
+
 /* Toast */
 .toast {
   position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(8px);
@@ -1186,15 +1226,87 @@ button.toggle-pill.active {
         </div>
 
         <div class="guide-step-card">
-          <div class="guide-step-title"><span class="step-num">4</span>バックアップと復元</div>
+          <div class="guide-step-title"><span class="step-num">4</span>バックアップと読み込み（追加・更新）</div>
           <ul class="guide-step-list">
-            <li>ホーム右上の「書き出し」で全データをJSON保存し、「読み込み」から復元する</li>
+            <li>ホーム右上の「書き出し」から、AI編集用の軽量JSON（解説テキストのみ）または全データバックアップを選べる</li>
+            <li>「読み込み」では、既存データを残したまま新教材の追加・解説の上書きができる「追加・更新」と、全データを入れ替える「全上書き復元」を選択できる</li>
           </ul>
         </div>
       </div>
     </div>
     <div class="modal-foot">
       <button data-close-modal="helpModalBackdrop" class="primary">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<!-- EXPORT MODAL -->
+<div id="exportModalBackdrop" class="modal-backdrop hidden" style="z-index:130;">
+  <div class="modal" style="width:min(480px, 100%);">
+    <div class="modal-head">
+      <h2>データを書き出す</h2>
+      <button class="icon-btn sm ghost" data-close-modal="exportModalBackdrop" aria-label="閉じる">
+        <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="io-option-card">
+        <div class="io-option-head">
+          <span class="io-option-title">解説テキストのみ（軽量JSON）</span>
+          <span class="io-size-pill light" id="exportTextSizeLabel">-</span>
+        </div>
+        <p class="io-option-desc">PDF・画像を省き、教科・タイトル・解説テキスト・メモだけを書き出します。AIチャットでの解説編集やリッチ化に最適です。</p>
+        <button type="button" id="btnDoExportTextOnly" class="primary" style="align-self:flex-start;">軽量JSONを書き出す</button>
+      </div>
+
+      <div class="io-option-card">
+        <div class="io-option-head">
+          <span class="io-option-title">全データバックアップ（PDF・画像含む）</span>
+          <span class="io-size-pill" id="exportFullSizeLabel">-</span>
+        </div>
+        <p class="io-option-desc">プリントPDF・ページ画像・解説・メモを含む完全なバックアップを書き出します。</p>
+        <label class="io-check-row">
+          <input type="checkbox" id="chkOmitRedundantPdf">
+          <span>展開済み画像がある教材は元のPDFデータを省いて軽量化</span>
+        </label>
+        <button type="button" id="btnDoExportFull" style="align-self:flex-start;">全データを書き出す</button>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" data-close-modal="exportModalBackdrop">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<!-- IMPORT MODAL -->
+<div id="importModalBackdrop" class="modal-backdrop hidden" style="z-index:130;">
+  <div class="modal" style="width:min(480px, 100%);">
+    <div class="modal-head">
+      <h2>データの読み込み方法を選択</h2>
+      <button class="icon-btn sm ghost" data-close-modal="importModalBackdrop" aria-label="閉じる">
+        <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="import-summary-box">
+        <div id="importSummaryText" style="font-weight:600;"></div>
+        <div class="import-summary-meta" id="importSummaryBadges"></div>
+      </div>
+
+      <div class="io-option-card">
+        <div class="io-option-title">追加・更新（既存データを保持）</div>
+        <p class="io-option-desc">今ある教材はそのまま残し、新しい教材を追加します。同じIDの教材は解説やタイトルを更新します（ファイルに画像が含まれない場合は既存のPDF・画像をそのまま維持します）。</p>
+        <button type="button" id="btnDoImportMerge" class="primary" style="align-self:flex-start;">追加・更新する</button>
+      </div>
+
+      <div class="io-option-card">
+        <div class="io-option-title">全上書き復元（既存データを消去）</div>
+        <p class="io-option-desc" id="importOverwriteDesc">現在の全教材を消去し、このファイルの内容だけで復元します。</p>
+        <button type="button" id="btnDoImportOverwrite" class="danger" style="align-self:flex-start;">全上書きで復元</button>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" data-close-modal="importModalBackdrop">キャンセル</button>
     </div>
   </div>
 </div>
@@ -1282,6 +1394,16 @@ button.toggle-pill.active {
       const tx = db.transaction(['lessons'], 'readwrite');
       const lStore = tx.objectStore('lessons');
       lStore.clear();
+      lessons.forEach(l => lStore.put(l));
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  function dbPutManyLessons(lessons) {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(['lessons'], 'readwrite');
+      const lStore = tx.objectStore('lessons');
       lessons.forEach(l => lStore.put(l));
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
@@ -2893,15 +3015,69 @@ button.toggle-pill.active {
   })();
 
   /* ==================== Backup & Restore ==================== */
-  async function exportBackup() {
-    const payload = {
+  let pendingImportPayload = null;
+
+  function formatBytes(bytes) {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `約 ${(bytes / 1024).toFixed(1)} KB`;
+    return `約 ${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
+  function buildTextOnlyPayload() {
+    const lightLessons = state.lessons.map(l => ({
+      id: l.id,
+      subject: l.subject || 'その他',
+      title: l.title || '',
+      guideText: l.guideText || '',
+      pageOffset: l.pageOffset || 0,
+      pageOverrides: l.pageOverrides || {},
+      notes: l.notes || [],
+      order: l.order ?? 0,
+      updatedAt: l.updatedAt || Date.now()
+    }));
+    return {
       app: 'juken-taisaku-koza',
       version: 2,
+      mode: 'merge',
+      textOnly: true,
       exportedAt: new Date().toISOString(),
-      lessons: state.lessons
+      lessons: lightLessons
     };
-    const json = JSON.stringify(payload);
-    const filename = `juken_taisaku_backup_${getDateStamp()}.json`;
+  }
+
+  function buildFullPayload(omitRedundantPdf = false) {
+    const lessons = omitRedundantPdf
+      ? state.lessons.map(l => {
+          const copy = { ...l };
+          if (copy.printImages && copy.printImages.length) copy.printPdf = null;
+          if (copy.studentImages && copy.studentImages.length) copy.studentPdf = null;
+          return copy;
+        })
+      : state.lessons;
+    return {
+      app: 'juken-taisaku-koza',
+      version: 2,
+      mode: 'full',
+      exportedAt: new Date().toISOString(),
+      lessons
+    };
+  }
+
+  function updateExportSizeLabels() {
+    const textJson = JSON.stringify(buildTextOnlyPayload());
+    const omitPdf = $('chkOmitRedundantPdf').checked;
+    const fullJson = JSON.stringify(buildFullPayload(omitPdf));
+    $('exportTextSizeLabel').textContent = formatBytes(new Blob([textJson]).size);
+    $('exportFullSizeLabel').textContent = formatBytes(new Blob([fullJson]).size);
+  }
+
+  function openExportModal() {
+    updateExportSizeLabels();
+    $('exportModalBackdrop').classList.remove('hidden');
+  }
+
+  async function downloadJsonPayload(payload, filename, toastMsg) {
+    const json = JSON.stringify(payload, payload.textOnly ? null : undefined, payload.textOnly ? 2 : undefined);
     const blob = new Blob([json], { type: 'application/json' });
 
     if (location.protocol === 'file:' && navigator.canShare) {
@@ -2922,26 +3098,157 @@ button.toggle-pill.active {
     a.click();
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showToast('書き出しました');
+    showToast(toastMsg);
+  }
+
+  async function exportTextOnlyBackup() {
+    const payload = buildTextOnlyPayload();
+    $('exportModalBackdrop').classList.add('hidden');
+    await downloadJsonPayload(payload, `juken_taisaku_text_${getDateStamp()}.json`, '軽量JSONを書き出しました');
+  }
+
+  async function exportFullBackup() {
+    const omitPdf = $('chkOmitRedundantPdf').checked;
+    const payload = buildFullPayload(omitPdf);
+    $('exportModalBackdrop').classList.add('hidden');
+    await downloadJsonPayload(payload, `juken_taisaku_backup_${getDateStamp()}.json`, '全データを書き出しました');
   }
 
   async function importBackup(file) {
     try {
       const text = await file.text();
       const data = JSON.parse(text);
-      if (!Array.isArray(data.lessons)) {
-        showToast('バックアップファイルの形式が正しくありません');
+      let incoming = null;
+      if (Array.isArray(data)) {
+        incoming = data;
+      } else if (data && Array.isArray(data.lessons)) {
+        incoming = data.lessons;
+      } else if (data && typeof data === 'object' && (data.title || data.guideText !== undefined)) {
+        incoming = [data];
+      }
+      if (!incoming || !incoming.length) {
+        showToast('読み込める教材データが見つかりませんでした');
         return;
       }
-      if (!(await showConfirm(`現在のデータを上書きして復元しますか？（教材 ${data.lessons.length}件）`, { okLabel: '復元する' }))) {
-        return;
+
+      const existingMap = new Map(state.lessons.map(l => [l.id, l]));
+      let newCount = 0;
+      let updateCount = 0;
+      incoming.forEach(item => {
+        if (item && item.id && existingMap.has(item.id)) updateCount++;
+        else newCount++;
+      });
+
+      const isTextOnly = !!(data && data.textOnly);
+      pendingImportPayload = { lessons: incoming, textOnly: isTextOnly, newCount, updateCount };
+
+      $('importSummaryText').textContent = `ファイル内の教材：${incoming.length}件（現在の登録：${state.lessons.length}件）`;
+      const badges = [];
+      if (newCount > 0) badges.push(`<span class="import-badge">新規追加 ${newCount}件</span>`);
+      if (updateCount > 0) badges.push(`<span class="import-badge update">既存更新 ${updateCount}件</span>`);
+      if (isTextOnly) badges.push(`<span class="import-badge textonly">テキスト専用（画像は既存を保持）</span>`);
+      $('importSummaryBadges').innerHTML = badges.join('');
+
+      const overwriteBtn = $('btnDoImportOverwrite');
+      const overwriteDesc = $('importOverwriteDesc');
+      if (isTextOnly) {
+        overwriteBtn.disabled = true;
+        overwriteDesc.textContent = 'テキスト専用JSONのため全上書き復元は無効です（既存のPDF・画像を保護するため「追加・更新」を使用してください）。';
+      } else {
+        overwriteBtn.disabled = false;
+        overwriteDesc.textContent = '現在の全教材を消去し、このファイルの内容だけで復元します。';
       }
-      await dbClearAndImportLessons(data.lessons);
-      await loadAllData();
-      showToast('復元しました');
+
+      $('importModalBackdrop').classList.remove('hidden');
     } catch (_) {
-      showToast('読み込みに失敗しました');
+      showToast('読み込みに失敗しました（JSON形式を確認してください）');
     }
+  }
+
+  async function executeImportMerge() {
+    if (!pendingImportPayload) return;
+    const { lessons: incoming, newCount, updateCount } = pendingImportPayload;
+    const existingMap = new Map(state.lessons.map(l => [l.id, l]));
+    const subjMaxOrder = {};
+    state.lessons.forEach(l => {
+      const s = l.subject || 'その他';
+      subjMaxOrder[s] = Math.max(subjMaxOrder[s] ?? -1, l.order ?? 0);
+    });
+
+    const toPut = incoming.map(raw => {
+      const id = raw.id || uid();
+      const prev = existingMap.get(id);
+      const subject = raw.subject || (prev && prev.subject) || 'その他';
+
+      if (prev) {
+        const hasNewPrintPdf = !!raw.printPdf;
+        const hasNewPrintImgs = Array.isArray(raw.printImages) && raw.printImages.length > 0;
+        const hasNewStudentPdf = !!raw.studentPdf;
+        const hasNewStudentImgs = Array.isArray(raw.studentImages) && raw.studentImages.length > 0;
+
+        const mergedPrintImages = hasNewPrintImgs ? raw.printImages : getLessonImages(prev);
+        const mergedPrintPdf = hasNewPrintPdf ? raw.printPdf : (hasNewPrintImgs ? prev.printPdf : getLessonPdf(prev));
+        const mergedStudentImages = hasNewStudentImgs ? raw.studentImages : (prev.studentImages || []);
+        const mergedStudentPdf = hasNewStudentPdf ? raw.studentPdf : (prev.studentPdf || null);
+
+        return {
+          ...prev,
+          id,
+          subject,
+          title: raw.title !== undefined ? raw.title : prev.title,
+          guideText: raw.guideText !== undefined ? raw.guideText : prev.guideText,
+          printPdf: mergedPrintPdf,
+          printImages: mergedPrintImages,
+          studentPdf: mergedStudentPdf,
+          studentImages: mergedStudentImages,
+          coverThumb: raw.coverThumb || (mergedPrintImages.length ? mergedPrintImages[0] : prev.coverThumb) || null,
+          pageOffset: raw.pageOffset !== undefined ? raw.pageOffset : (prev.pageOffset || 0),
+          pageOverrides: raw.pageOverrides !== undefined ? raw.pageOverrides : (prev.pageOverrides || {}),
+          notes: raw.notes !== undefined ? raw.notes : (prev.notes || []),
+          order: prev.order ?? 0,
+          updatedAt: Date.now()
+        };
+      } else {
+        subjMaxOrder[subject] = (subjMaxOrder[subject] ?? -1) + 1;
+        const imgs = Array.isArray(raw.printImages) ? raw.printImages : [];
+        return {
+          id,
+          subject,
+          title: raw.title || '無題の教材',
+          guideText: raw.guideText || '',
+          printPdf: raw.printPdf || null,
+          printImages: imgs,
+          studentPdf: raw.studentPdf || null,
+          studentImages: Array.isArray(raw.studentImages) ? raw.studentImages : [],
+          coverThumb: raw.coverThumb || (imgs.length ? imgs[0] : null),
+          pageOffset: raw.pageOffset || 0,
+          pageOverrides: raw.pageOverrides || {},
+          notes: Array.isArray(raw.notes) ? raw.notes : [],
+          order: subjMaxOrder[subject],
+          updatedAt: Date.now()
+        };
+      }
+    });
+
+    await dbPutManyLessons(toPut);
+    $('importModalBackdrop').classList.add('hidden');
+    pendingImportPayload = null;
+    await loadAllData();
+    showToast(`追加 ${newCount}件・更新 ${updateCount}件を反映しました`);
+  }
+
+  async function executeImportOverwrite() {
+    if (!pendingImportPayload || pendingImportPayload.textOnly) return;
+    const { lessons: incoming } = pendingImportPayload;
+    $('importModalBackdrop').classList.add('hidden');
+    if (!(await showConfirm(`現在の教材（${state.lessons.length}件）をすべて消去して、${incoming.length}件で上書き復元しますか？`, { okLabel: '上書き復元', danger: true }))) {
+      pendingImportPayload = null;
+      return;
+    }
+    await dbClearAndImportLessons(incoming);
+    pendingImportPayload = null;
+    await loadAllData();
+    showToast(`全上書きで復元しました（${incoming.length}件）`);
   }
 
   async function copyTextToClipboard(text) {
@@ -2964,7 +3271,12 @@ button.toggle-pill.active {
   /* ==================== Event Bindings ==================== */
   $('btnNewLesson').onclick = () => openLessonModal();
   $('btnSaveLesson').onclick = saveLesson;
-  $('btnBackup').onclick = exportBackup;
+  $('btnBackup').onclick = openExportModal;
+  $('chkOmitRedundantPdf').onchange = updateExportSizeLabels;
+  $('btnDoExportTextOnly').onclick = exportTextOnlyBackup;
+  $('btnDoExportFull').onclick = exportFullBackup;
+  $('btnDoImportMerge').onclick = executeImportMerge;
+  $('btnDoImportOverwrite').onclick = executeImportOverwrite;
   $('inputRestore').onchange = (e) => {
     const f = e.target.files[0];
     if (f) importBackup(f);
